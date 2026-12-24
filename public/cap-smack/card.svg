@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="A bar key smacking a bottle cap">
+  <g stroke="#140f24" stroke-width="6" stroke-linejoin="round">
+    <path fill="#ff2f7d" d="M196 8l17 34 36-19-5 39 46-3-31 32 41 18-43 13 21 38-41-9-3 41-31-28-24 35-12-41-42 18 15-40-46-8 38-24-28-34 45 2z"/>
+    <path d="M12 92h90" stroke="#15d6cf" stroke-width="7" stroke-linecap="round"/><path d="M30 70h56M24 116h66" stroke="#f4f52c" stroke-width="7" stroke-linecap="round"/>
+    <g transform="rotate(-24 120 140)"><path fill="#e9f1f7" d="M24 126h96a34 30 0 1 1 0 28H24a12 14 0 0 1 0-28z"/><ellipse cx="148" cy="140" rx="17" ry="13" fill="#140f24" stroke="none"/><path d="M34 134h72" stroke="#93a5b8" stroke-width="5" stroke-linecap="round"/></g>
+    <circle cx="206" cy="92" r="42" fill="#15d6cf" stroke-width="6"/>
+    <circle cx="206" cy="92" r="45" fill="none" stroke="#15d6cf" stroke-width="11" stroke-dasharray="11 9.2"/>
+    <circle cx="206" cy="92" r="30" fill="#fff8ea" stroke-width="4"/>
+    <path fill="#140f24" stroke="none" d="M203 70h18l-9 17h12l-24 28 6-19h-12z"/>
+  </g>
+</svg>
