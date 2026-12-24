@@ -65,7 +65,7 @@ g.save(); g.shadowColor = color; g.shadowBlur = 0.4 * ppf;
 const logos = new Map();
 for (const b of BRANDS) if (b.logo) { const im = new Image(); im.onload = () => { logos.set(b, im); sprites.clear(); }; im.src = b.logo; }
 const signs = new Map();
-for (const h of HOUSE) { const im = new Image(); im.onload = () => { signs.set(h, im); sprites.clear(); }; im.src = h.image; }
+for (const h of Object.values(ART)) { const im = new Image(); im.onload = () => { signs.set(h, im); sprites.clear(); }; im.src = h.image; }
 const brandOf = look => BRANDS[Math.min(BRANDS.length - 1, Math.floor(look * BRANDS.length))];
 function mark(kind, r, c) {
   g.fillStyle = c; g.beginPath();
@@ -79,6 +79,7 @@ function mark(kind, r, c) {
 function label(b, w, h) {
   const im = logos.get(b);
   if (im) { const k = Math.min(w * 0.9 / im.width, h * 0.9 / im.height); g.drawImage(im, -im.width * k / 2, -im.height * k / 2, im.width * k, im.height * k); return; }
+  if (!b.name) { for (const y of [-0.4, 0.4]) rect(-w, h * y - 0.025, w * 2, 0.05, b.accent === b.label ? b.ink : b.accent); return; } // blank label
   const words = b.name.toUpperCase().split(' '), row = h * 0.27;
   at(0, -h * 0.3, () => mark(b.mark, Math.min(w * 0.2, h * 0.15), b.accent === b.label ? b.ink : b.accent));
   words.forEach((s, i) => fitText(s, 0, h * 0.03 + (i - (words.length - 1) / 2) * row + h * 0.03, w * 0.9, row * 1.1, b.ink));
@@ -143,7 +144,7 @@ function capFace(b, side) {
   if (side) { sprite(`capside${BRANDS.indexOf(b)}`, -0.5, -0.35, 1, 0.7, () => { shape(poly(-0.26, -0.15, 0.26, -0.15, 0.36, 0.16, -0.36, 0.16), b.accent, 0.08); for (let i = -2; i < 3; i++) line(INK, 0.04, i * 0.13, 0.02, i * 0.145, 0.14); }); return; }
   sprite(`cap${BRANDS.indexOf(b)}`, -0.6, -0.6, 1.2, 1.2, () => {
     shape(() => { for (let i = 0; i <= 28; i++) { const r = i % 2 ? 0.43 : 0.35, a = i / 28 * TAU; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); }, b.accent, 0.08);
-    shape(oval(0, 0, 0.27), b.label === b.accent ? PAPER : b.label, 0.03, false); mark(b.mark, 0.18, b.ink);
+    shape(oval(0, 0, 0.27), b.label === b.accent ? PAPER : b.label, 0.03, false); if (b.name) mark(b.mark, 0.18, b.ink);
     g.strokeStyle = '#ffffffc0'; g.lineWidth = 0.05; g.beginPath(); g.arc(0, 0, 0.31, 3.4, 4.5); g.stroke();
   });
 }
@@ -245,7 +246,9 @@ const LAND = {
     shape(() => { g.moveTo(-1.9, 0.2); g.lineTo(-1.9, -4.6); g.arc(0, -4.6, 1.9, Math.PI, 0); g.lineTo(1.9, 0.2); g.closePath(); }, '#ff8a2a', 0.12);
     neon(PINK, (c, t) => { g.strokeStyle = c; g.lineWidth = 0.2 * t; g.beginPath(); g.moveTo(-1.55, 0); g.lineTo(-1.55, -4.6); g.arc(0, -4.6, 1.55, Math.PI, 0); g.lineTo(1.55, 0); g.stroke(); });
     shape(() => { g.moveTo(-1.2, -3.3); g.lineTo(-1.2, -4.6); g.arc(0, -4.6, 1.2, Math.PI, 0); g.lineTo(1.2, -3.3); g.closePath(); }, '#241052', 0.08, false);
-    shape(oval(0, -4.4, 0.8), INK, 0.05, false); g.strokeStyle = '#6a3a90'; g.lineWidth = 0.03; for (const r of [0.45, 0.6, 0.72]) { g.beginPath(); g.arc(0, -4.4, r, 0, TAU); g.stroke(); } shape(oval(0, -4.4, 0.25), TEAL, 0.04, false);
+    const cover = signs.get(ART[JUKEBOX]);
+    if (cover) { shape(box(-0.88, -5.3, 1.76, 1.76, 0.04), INK, 0.1, false); g.drawImage(cover, -0.84, -5.26, 1.68, 1.68); }
+    else { shape(oval(0, -4.4, 0.8), INK, 0.05, false); shape(oval(0, -4.4, 0.25), TEAL, 0.04, false); }
     shape(box(-1.2, -3.1, 2.4, 0.7, 0.08), PAPER, 0.06, false); for (let i = 0; i < 6; i++) rect(-1.05 + i * 0.37, -2.98, 0.26, 0.46, [PINK, TEAL, YEL][i % 3]);
     shape(box(-1.2, -2.2, 2.4, 2.4, 0.1), '#7a1f3a', 0.07, false); dots(-1.1, -2.1, 2.2, 2.2, YEL, () => 0.7, 0.3); plaque('Jukebox', -8.2);
   },
@@ -275,29 +278,42 @@ const LAND = {
     for (const x of [-2.6, 3.4]) { shape(oval(x, -0.5, 0.85), INK, 0.08, false); shape(oval(x, -0.5, 0.38), PAPER, 0.06, false); } plaque('Taco truck', -7.2);
   },
 };
+const hung = (h, maxW, maxH) => { const im = signs.get(h), r = im ? im.width / im.height : 1.25, w = Math.min(maxW, maxH * r); return [im, w, w / r]; };
 const DECOR = {
-  house(h) { // framed mural with its own lights
-    const im = signs.get(h);
-    neon(h.glow, (c, t) => { g.strokeStyle = c; g.lineWidth = 0.16 * t; g.beginPath(); g.roundRect(-3.15, -9.05, 6.3, 5.1, 0.12); g.stroke(); });
-    shape(box(-3, -8.9, 6, 4.8, 0.05), INK, 0.16, false);
-    if (im) g.drawImage(im, -2.92, -8.82, 5.84, 4.64); else fitText(h.name, 0, -6.5, 5, 1, PAPER);
-    for (const x of [-1.6, 1.6]) { line(INK, 0.14, x, -9.1, x, -9.75, x + 0.5, -9.75); shape(poly(x + 0.3, -9.85, x + 0.85, -9.85, x + 0.95, -9.45, x + 0.2, -9.45), YEL, 0.07, false); }
+  frame(h) { // framed, with its own lights
+    const [im, w, t] = hung(h, 5.84, 4.64), cy = -6.5, top = cy - t / 2;
+    neon(h.glow, (c, k) => { g.strokeStyle = c; g.lineWidth = 0.16 * k; g.beginPath(); g.roundRect(-w / 2 - 0.23, top - 0.23, w + 0.46, t + 0.46, 0.12); g.stroke(); });
+    shape(box(-w / 2 - 0.08, top - 0.08, w + 0.16, t + 0.16, 0.05), INK, 0.16, false);
+    if (im) g.drawImage(im, -w / 2, top, w, t); else fitText(h.name, 0, cy, w * 0.85, 1, PAPER);
+    for (const x of [-w / 4, w / 4]) { line(INK, 0.14, x, top - 0.28, x, top - 0.93, x + 0.5, top - 0.93); shape(poly(x + 0.3, top - 1.03, x + 0.85, top - 1.03, x + 0.95, top - 0.63, x + 0.2, top - 0.63), YEL, 0.07, false); }
   },
-  neon(b) { // hanging neon beer sign
-    line(INK, 0.06, -1.6, -11, -1.6, -8.6); line(INK, 0.06, 1.6, -11, 1.6, -8.6);
-    shape(box(-2.5, -8.7, 5, 3.3, 0.25), '#160c2c', 0.12);
-    const c = b.accent, im = logos.get(b);
-    neon(c, (k, t) => { g.strokeStyle = k; g.lineWidth = 0.13 * t; g.beginPath(); g.roundRect(-2.2, -8.4, 4.4, 2.7, 0.35); g.stroke(); });
-    if (im) at(0, -7.05, () => label(b, 4, 2.3));
-    else { const [a, ...r] = b.name.split(' '); neonText(a, 0, -7.75, 3.6, 1.1, b.label); neonText(r.join(' ') || b.style, 0, -6.6, 3.6, 1.1, c); }
-  },
-  poster(b) { // pasted-up street poster
+  paste(h) { // pasted straight on the brick, a little crooked
+    const [im, w, t] = hung(h, 5.4, 5);
     at(0, -6.6, () => {
-      const p = poly(-1.9, -2.5, 1.85, -2.6, 1.95, 2.4, 1.2, 2.55, 0.9, 2.35, -1.85, 2.5);
-      shape(p, b.accent === b.label ? '#ffd35a' : b.accent, 0.1);
-      inside(p, () => { g.fillStyle = b.label; for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; g.beginPath(); poly(0, 0, Math.cos(a) * 5, Math.sin(a) * 5, Math.cos(a + 0.35) * 5, Math.sin(a + 0.35) * 5)(); g.fill(); } dots(-2, 0, 4, 2.6, b.glass, (u, v) => v * 0.95, 0.24); });
-      at(0, 1.9, () => bottle(b, true), 0.1, 1.35);
-      fitText(b.name.toUpperCase(), 0, -2.02, 3.3, 0.85, PAPER, 0.16);
+      shape(box(-w / 2 - 0.14, -t / 2 - 0.14, w + 0.28, t + 0.28, 0.03), PAPER, 0.09);
+      if (im) g.drawImage(im, -w / 2, -t / 2, w, t); else fitText(h.name, 0, 0, w * 0.85, 0.9, INK);
+      for (const [x, y, a] of [[-w / 2, -t / 2, -0.7], [w / 2, -t / 2, 0.7]]) at(x, y, () => rect(-0.5, -0.16, 1, 0.32, '#ffe9a8d0'), a);
+    }, -0.035);
+  },
+  sunburst(a, c) { // poster paper: draws the sheet, leaves the middle free
+    const p = poly(-1.95, -2.6, 1.9, -2.7, 2, 2.5, 1.25, 2.65, 0.95, 2.45, -1.9, 2.6);
+    shape(p, a, 0.1);
+    inside(p, () => { g.fillStyle = c; for (let i = 0; i < 9; i++) { const q = i / 9 * TAU; g.beginPath(); poly(0, 0, Math.cos(q) * 5, Math.sin(q) * 5, Math.cos(q + 0.35) * 5, Math.sin(q + 0.35) * 5)(); g.fill(); } dots(-2, 0, 4, 2.7, INK, (u, v) => v * 0.8, 0.24); });
+  },
+  bottle() { at(0, -6.6, () => { DECOR.sunburst('#ff6a1f', '#ffd35a'); at(0, 2.05, () => bottle(BRANDS[2], true), 0.1, 1.6); }, -0.04); },
+  tony() { // Tony Negroni: the drink, in shades
+    at(0, -6.6, () => {
+      DECOR.sunburst('#c4122f', '#ff6a1f');
+      const glass = poly(-1.05, -0.95, 1.05, -0.95, 0.85, 1.35, -0.85, 1.35);
+      shape(oval(0.95, -1, 0.52), '#ff9a1f', 0.09, false); shape(oval(0.95, -1, 0.38), '#ffd08a', 0.04, false); for (let i = 0; i < 6; i++) line('#ff9a1f', 0.05, 0.95, -1, 0.95 + Math.cos(i / 6 * TAU) * 0.36, -1 + Math.sin(i / 6 * TAU) * 0.36);
+      shape(glass, '#f6e9ff', 0.11);
+      inside(glass, () => { rect(-1.2, -0.62, 2.4, 1.72, '#e8231f'); rect(-1.2, -0.62, 2.4, 0.12, '#ff7a4a'); at(-0.35, -0.5, () => { rect(-0.4, -0.35, 0.8, 0.7, '#ffb9a0b0'); }, 0.25); dots(0, -0.6, 1.1, 1.7, '#5c0510', u => u, 0.13); rect(-0.88, -0.9, 0.1, 2, '#ffffffb0'); });
+      g.beginPath(); glass(); g.strokeStyle = INK; g.lineWidth = 0.11; g.stroke();
+      for (const x of [-0.42, 0.42]) { shape(box(x - 0.36, -0.28, 0.72, 0.46, 0.14), INK, 0.05, false); line('#15d6cf', 0.07, x - 0.18, -0.16, x + 0.05, -0.16); }
+      line(INK, 0.11, -0.95, -0.2, 0.95, -0.2);
+      shape(() => { g.moveTo(0, 0.42); g.quadraticCurveTo(-0.3, 0.24, -0.68, 0.58); g.quadraticCurveTo(-0.25, 0.75, 0, 0.55); g.quadraticCurveTo(0.25, 0.75, 0.68, 0.58); g.quadraticCurveTo(0.3, 0.24, 0, 0.42); g.closePath(); }, INK, 0.03, false);
+      line(INK, 0.08, -0.22, 0.86, 0.05, 0.92, 0.3, 0.82);
+      fitText('TONY', 0, -2.02, 3, 1.05, YEL, 0.16); fitText('NEGRONI', 0, 2, 3.3, 0.95, PAPER, 0.16);
     }, -0.04);
   },
   darts() {
@@ -307,6 +323,7 @@ const DECOR = {
     line(INK, 0.14, 0.1, -6.7, 0.9, -7.3); shape(poly(0.8, -7.2, 1.25, -7.7, 1.3, -7.35), TEAL, 0.05, false);
   },
 };
+const decor = what => sprite(`decor-${what}`, -3.7, -11.2, 7.4, 8.4, () => { const h = ART[what]; h ? DECOR[h.hang](h) : DECOR[what](); });
 function backBar() { // behind the bartender: lit shelves stocked with every brand
   sprite('backbar', -7, -11, 14, 11.5, () => {
     shape(box(-6.2, -8.2, 11.6, 8.6, 0.12), '#3a1a34', 0.14);
@@ -322,13 +339,12 @@ function wall(cam, x0, x1, now, capX, riding) {
   if (a < out) rect(a, -80, Math.min(b, out) - a, 80 - TOP + 0.1, '#120b22');
   if (b > out) { rect(Math.max(a, out), -80, b - Math.max(a, out), 80 - TOP + 0.1, '#1b1450'); g.fillStyle = PAPER; for (let i = Math.floor(Math.max(a, out)); i < b; i++) { const y = -TOP - mod(i * 7.3, 14); g.fillRect(i, y, 0.12, 0.12); } }
   for (let i = Math.floor(a / TILE); i <= b / TILE; i++) { g.save(); g.translate(i * TILE, 0); i * TILE >= out ? street(mod(i, 2)) : (room(mod(i, 4)), ceiling()); g.restore(); }
-  if (a < 7) { backBar(); at(2.15, -4.95, () => sprite('house0', -3.7, -11.2, 7.4, 8.4, () => DECOR.house(HOUSE[0])), 0, 0.56); }
+  if (a < 7) { backBar(); at(2.15, -4.95, () => decor(OVER_BAR), 0, 0.56); }
   const step = 12.5;
   for (let i = Math.max(1, Math.floor((a - 6) / step)); i <= (b + 6) / step; i++) {
     const x = i * step, feet = x / P;
     if (LAND[feet]) at(x, 0, () => sprite(`land${feet}`, -6, -11, 12, 11.5, LAND[feet]));
-    else if (x < out) { const kind = ['darts', 'house', 'poster', 'house', 'neon', 'house', 'poster', 'house', 'neon'][mod(i, 9)], list = kind === 'house' ? HOUSE : BRANDS, n = kind === 'house' ? mod(i, 9) >> 1 & 1 : mod(i, list.length); at(x, 0, () => sprite(kind + n, -3.7, -11.2, 7.4, 8.4, () => DECOR[kind](list[n]))); }
-    else if (i % 2) { const n = mod(i, BRANDS.length); at(x, 0, () => sprite('poster' + n, -3.7, -11.2, 7.4, 8.4, () => DECOR.poster(BRANDS[n]))); }
+    else { const what = x < out ? WALL[feet] : i % 2 ? STREET[((feet - 525) / 50) % STREET.length] : null; if (what) at(x, 0, () => decor(what)); }
   }
   for (let i = Math.max(4, Math.floor((a - 3) / 2.2)); i <= (b + 3) / 2.2; i++) { // the crowd
     const x = i * 2.2, crowd = mod(i, 6) < 3 || Math.abs(x - 25) < 5, blocked = PLACES.some(p => p[0] !== 50 && Math.abs(x - p[0] * P) < 4.6);

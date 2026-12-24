@@ -106,7 +106,7 @@ function showCover() {
   $('smashed').textContent = `${n} bottle${n > 1 ? 's' : ''} smashed: +${cap.credits} credits`;
   const nk = nextKey(); $('rack2').textContent = canEarn() ? 'You can get a new bar key!' : nk ? `Bar keys: ${nk.price - credits} credits to ${nk.name}` : 'Bar keys';
   $('rack2').className = canEarn() ? 'hot' : '';
-  $('beer').textContent = `You popped a ${brand.name}`; $('beer').style.cssText = `background:${brand.label};color:${brand.ink}`;
+  $('beer').textContent = `You popped a ${brand.name}`; $('beer').style.cssText = brand.name ? `background:${brand.label};color:${brand.ink}` : 'display:none';
   const spot = PLACES.filter(p => d >= p[0]).pop(), next = PLACES.find(p => d < p[0]);
   $('place').textContent = spot ? spot[1] : next ? `${Math.ceil(next[0] - d)} ft short of the bar crew` : '';
   $('feet').hidden = true; $('cover').hidden = false;
