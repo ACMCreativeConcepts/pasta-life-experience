@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="/cap-smack/">
+<title>Cap Smack | Graffiti Pasta</title>
+<meta name="description" content="Pop the cap, smack it with your bar key and see how far it flies. A free bar game for ages 21 and up.">
+<link rel="canonical" href="https://pastalifeexperience.com/games/cap-smack">
+<link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#140f24">
+<meta property="og:title" content="Cap Smack"><meta property="og:description" content="One cap. One smack. How far can you send it? Ages 21 and up.">
+<meta property="og:url" content="https://pastalifeexperience.com/games/cap-smack"><meta property="og:image" content="https://pastalifeexperience.com/og-image.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#140f24;--pink:#ff2f7d;--teal:#15d6cf;--yellow:#f4f52c;--paper:#fff8ea}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--ink);color:var(--paper);font:700 18px/1.25 "Barlow Condensed","Arial Narrow",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,.big,button{font-family:Bangers,Impact,sans-serif;font-weight:400}
+header{position:fixed;inset:0 0 auto;padding:12px 16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+h1{margin:0;font-size:32px;line-height:1;color:var(--yellow);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;transform:rotate(-3deg)}
+header p{margin:4px 0 0;background:var(--ink);padding:2px 8px;width:max-content}
+#sound{pointer-events:auto;min-width:86px;height:44px;font-size:18px;color:var(--ink);background:var(--teal);border:3px solid var(--ink)}
+#feet{position:fixed;top:78px;left:0;right:0;text-align:center;font-size:64px;line-height:1;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;pointer-events:none}
+#hint{position:fixed;left:16px;right:16px;bottom:max(20px,env(safe-area-inset-bottom));text-align:center;font-size:24px;pointer-events:none}
+#hint span{display:inline-block;background:var(--yellow);color:var(--ink);border:3px solid var(--ink);padding:8px 16px;transform:rotate(-1deg)}
+#cover{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#140f24b0}
+#cover[hidden]{display:none}
+#cover article{width:min(340px,100%);background:var(--pink);border:5px solid var(--ink);outline:5px solid var(--paper);padding:18px;text-align:center;transform:rotate(-2deg);background-image:radial-gradient(#ff6aa3 28%,transparent 30%);background-size:12px 12px}
+#cover .big{font-size:84px;line-height:.95;color:var(--yellow);-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;margin:8px 0}
+#cover p{margin:0 0 8px;background:var(--paper);color:var(--ink);padding:4px 10px;font-size:20px}
+#cover #tag{display:inline-block;background:var(--ink);color:var(--paper)}
+#again{margin-top:8px;width:100%;min-height:56px;font-size:30px;background:var(--teal);color:var(--ink);border:4px solid var(--ink);cursor:pointer}
+#cover #beer{display:inline-block;border:3px solid var(--ink)}
+#cover #smashed{background:var(--yellow);border:3px solid var(--ink)}
+#help{margin-top:10px;min-height:44px;width:100%;font-size:20px;background:none;border:0;color:var(--paper);text-decoration:underline;cursor:pointer;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 55%,#0d071c99 115%)}
+#how{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;background:var(--ink);background-image:radial-gradient(#2c2052 28%,transparent 30%);background-size:14px 14px;padding:14px;display:grid;place-items:center}
+#how[hidden]{display:none}
+#how section{width:min(480px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#how h2{grid-column:1/-1;margin:0;font:400 44px/1 Bangers,Impact,sans-serif;color:var(--yellow);text-align:center;transform:rotate(-2deg)}
+#how figure{margin:0;border:4px solid var(--paper);background:var(--paper);color:var(--ink)}
+#how figure:last-of-type{grid-column:1/-1}
+#how canvas{position:static;height:clamp(130px,27vh,210px)}
+#how figure:last-of-type canvas{height:clamp(120px,20vh,160px)}
+#how figcaption{padding:6px 8px;font-size:18px;line-height:1.15}
+#how b{display:block;font:400 25px/1.1 Bangers,Impact,sans-serif;color:#c4125a}
+#go{grid-column:1/-1;min-height:58px;font-size:32px;background:var(--teal);color:var(--ink);border:4px solid var(--paper);cursor:pointer}
+#side{display:flex;flex-flow:row-reverse wrap;gap:8px}#rack[hidden]{display:none}
+#rack{pointer-events:auto;min-width:86px;height:44px;font-size:18px;color:var(--ink);background:var(--paper);border:3px solid var(--ink);cursor:pointer}
+#rack2{margin-top:8px;width:100%;min-height:44px;font-size:20px;background:var(--paper);color:var(--ink);border:4px solid var(--ink);cursor:pointer}
+#rack.hot,#rack2.hot{background:var(--yellow)}
+#keys{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;background:var(--ink);background-image:radial-gradient(#2c2052 28%,transparent 30%);background-size:14px 14px;padding:14px;display:grid;place-items:center}
+#keys[hidden]{display:none}
+#keys section{width:min(480px,100%);display:grid;gap:10px;text-align:center}
+#keys h2{margin:0;font:400 44px/1 Bangers,Impact,sans-serif;color:var(--yellow);transform:rotate(-2deg)}
+#keys p{margin:0}
+#bank{justify-self:center;background:var(--teal);color:var(--ink);padding:3px 14px;font-size:22px}
+#list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#list li{display:grid;grid-template-columns:84px minmax(0,1fr) 92px;gap:10px;align-items:center;background:var(--paper);color:var(--ink);border:4px solid var(--paper);padding:6px 8px;text-align:left}
+#list li.on{border-color:var(--teal)}
+#list li.locked canvas{filter:brightness(0) opacity(.55)}
+#list canvas{position:static;width:84px;height:58px}
+#list b{display:block;font:400 23px/1.1 Bangers,Impact,sans-serif;color:#c4125a}
+#list span{display:block;font-size:16px;line-height:1.15}
+#list button{min-height:48px;font-size:18px;line-height:1.05;background:var(--yellow);color:var(--ink);border:3px solid var(--ink);cursor:pointer}
+#list button:disabled{background:none;border-color:transparent;cursor:default}
+#done{min-height:56px;font-size:30px;background:var(--teal);color:var(--ink);border:4px solid var(--paper);cursor:pointer}
+@media(max-height:640px){#cover article{padding:10px 14px}#cover .big{font-size:60px;margin:4px 0}#cover p{font-size:18px;margin-bottom:5px;padding:2px 8px}#again{min-height:50px}}
+button:focus-visible{outline:4px solid var(--yellow);outline-offset:2px}
+.more{display:inline-block;padding:10px;color:var(--paper);font-size:18px}
+#cover #help{width:auto;margin:4px 0 0;padding:0 8px}
+#cover .more{padding:4px 8px;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
+#how .more{grid-column:1/-1;justify-self:center}
+#gate{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;display:grid;place-items:center;padding:20px;background:var(--ink) radial-gradient(#2c2052 28%,transparent 30%) 0 0/14px 14px;text-align:center}
+#gate[hidden],#gate [hidden]{display:none!important}
+#gate section{width:min(360px,100%);display:grid;gap:14px}
+#gate h1{font-size:58px;transform:rotate(-3deg)}
+#gate h2{margin:0;font:400 34px/1.1 Bangers,Impact,sans-serif;outline:0}
+#gate p{margin:0;font-size:20px}
+#gate button,#gate .play{min-height:58px;font:400 28px/1 Bangers,Impact,sans-serif;color:var(--ink);background:var(--teal);border:4px solid var(--paper);cursor:pointer;display:grid;place-items:center;text-decoration:none}
+#gate #no{background:var(--paper)}
+a:focus-visible{outline:4px solid var(--yellow);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="gate"><section>
+  <h1>Cap Smack</h1>
+  <noscript><p>This game needs JavaScript turned on.</p></noscript>
+  <div id="ask" style="display:contents">
+    <h2>Are you 21 or older?</h2>
+    <p>This game takes place in a bar and shows beer and liquor.</p>
+    <button id="yes">Yes, I’m 21 or older</button>
+    <button id="no">No</button>
+  </div>
+  <div id="sorry" hidden style="display:contents">
+    <h2 id="sorryText" tabindex="-1">Sorry, this one is 21 and up</h2>
+    <p>We’ve got other games you can play right now.</p>
+    <a class="play" href="/games/trivia">Play Pasta Trivia</a>
+  </div>
+  <a class="more" href="/#games">More Pasta Life games</a>
+</section></div>
+<div id="game" hidden>
+<canvas id="c" aria-label="Cap Smack game. Tap or press space to pop the cap, then again to smack it."></canvas>
+<div id="vig"></div>
+<header><div><h1>Cap Smack</h1><p id="best">Best: 0 ft</p><p id="credits">Credits: 0</p></div><div id="side"><button id="sound">Sound on</button><button id="rack">Bar keys</button></div></header>
+<div id="feet" class="big" hidden></div>
+<div id="hint"><span id="say">Tap to pop the cap</span></div>
+<div id="cover" hidden><article>
+  <p id="tag"></p><div id="total" class="big"></div><p id="why"></p><p id="place"></p><p id="smashed" hidden></p><p id="beer"></p>
+  <button id="again">Go again</button><button id="rack2">Bar keys</button><button id="help">How to play</button><a class="more" href="/#games">More Pasta Life games</a>
+</article></div>
+<div id="how"><section>
+  <h2>How to play</h2>
+  <figure><canvas id="p1" aria-hidden="true"></canvas><figcaption><b>Tap to pop</b>The cap flies straight up.</figcaption></figure>
+  <figure><canvas id="p2" aria-hidden="true"></canvas><figcaption><b>Tap to smack</b>Hit it as it drops to the bar key.</figcaption></figure>
+  <figure><canvas id="p3" aria-hidden="true"></canvas><figcaption><b>Go for distance</b>A cap on fire smashes beer bottles for credits, which earn you better bar keys. Liquor, tins and purses stop it cold.</figcaption></figure>
+  <button id="go">Let’s play</button><a class="more" href="/#games">More Pasta Life games</a>
+</section></div>
+<div id="keys" hidden><section>
+  <h2>Bar keys</h2><p id="bank"></p>
+  <ul id="list"></ul>
+  <p>Smash beer bottles to earn credits.</p>
+  <button id="done">Back to the bar</button>
+</section></div>
+</div>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const open = () => {
+    $('gate').hidden = true; $('game').hidden = false;
+    for (const src of ["physics.js","brands.js","art.js","game.js"]) { const s = document.createElement('script'); s.src = src; s.async = false; document.body.append(s); }
+  };
+  let ok = false;
+  try { ok = sessionStorage.capAge === '21'; } catch {}
+  if (ok) open();
+  $('yes').onclick = () => { try { sessionStorage.capAge = '21'; } catch {} open(); };
+  $('no').onclick = () => { $('ask').remove(); $('sorry').hidden = false; $('sorryText').focus(); };
+}
+</script>
+</body>
+</html>
