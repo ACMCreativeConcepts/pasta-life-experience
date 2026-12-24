@@ -94,6 +94,11 @@ function smack(cap, err) {
   return grade;
 }
 
+// Round stats: landed is where the cap first came down, on the bar top or anything standing on it.
+// bounces counts every hop after that, and cleared counts beer and liquor bottles left standing behind it.
+const land = cap => { cap.landed ??= cap.x; };
+const hop = cap => { land(cap); cap.bounces = (cap.bounces || 0) + 1; };
+
 function step(cap, bar, dt, emit) {
   if (cap.mode === 'stopped') return;
   const px = cap.x, py = cap.y, key = cap.key || KEYS[0];
@@ -124,7 +129,7 @@ function step(cap, bar, dt, emit) {
         it.used = true; it.hitAt = 0;
         cap.y = it.h + T.radius;
         cap.vy = Math.max(19, Math.abs(cap.vy) * 1.05);
-        cap.vx = Math.max(cap.vx + 6, 18); cap.mode = 'flying';
+        cap.vx = Math.max(cap.vx + 6, 18); cap.mode = 'flying'; hop(cap);
         emit('napkins', it);
         return;
       }
@@ -138,7 +143,7 @@ function step(cap, bar, dt, emit) {
         it.used = true;
         if (it.kind !== 'purse' && cap.y > it.h - 0.3 && py >= cap.y) {
           cap.y = it.h + T.radius;
-          cap.vy = Math.max(12, Math.abs(cap.vy) * 0.7); cap.vx *= 0.8;
+          cap.vy = Math.max(12, Math.abs(cap.vy) * 0.7); cap.vx *= 0.8; hop(cap);
           emit('ricochet', it);
           return;
         }
@@ -149,29 +154,31 @@ function step(cap, bar, dt, emit) {
           emit('smash', it);
           return;
         }
-        cap.mode = 'stopped'; cap.x = px;
+        cap.mode = 'stopped'; cap.x = px; land(cap);
         emit(it.kind, it);
         return;
       }
-    } else if (!touching && it.low < 0.8 && !it.used && !it.passed) {
+    }
+    if (!touching && !it.broken && !it.cleared && (it.kind === 'bottle' || it.kind === 'liquor') && cap.x > it.x) { it.cleared = true; cap.cleared = (cap.cleared || 0) + 1; }
+    if (!touching && it.low < 0.8 && !it.used && !it.passed) {
       it.passed = true; emit('near', it);
     }
   }
 
   if (cap.mode === 'flying' && cap.y <= T.radius) {
-    cap.y = T.radius;
+    cap.y = T.radius; land(cap);
     if (wet) {
       // Skips like a stone when it is quick, slides when it is slow.
       if (!wet.used) { wet.used = true; cap.vx += 9; emit('spill', wet); }
       cap.vy = Math.abs(cap.vy) * 0.55;
-      if (cap.vy < 2.5) { cap.vy = 0; cap.mode = 'sliding'; }
+      if (cap.vy < 2.5) { cap.vy = 0; cap.mode = 'sliding'; } else hop(cap);
     } else {
       // Friction acts on the rim where it touches the bar. If the rim spins faster than
       // the cap travels, that friction pushes the cap forward and uses up spin.
       const hit = Math.abs(cap.vy), most = T.grip * (1 + T.bounce) * hit;
       const push = Math.max(-most, Math.min(most, (cap.top - cap.vx) / 3));
       cap.vx += push; cap.top -= push * 2; cap.vy = hit * T.bounce;
-      if (cap.vy < 2.5) { cap.vy = 0; cap.mode = 'sliding'; } else emit('bounce', { push, hit });
+      if (cap.vy < 2.5) { cap.vy = 0; cap.mode = 'sliding'; } else { hop(cap); emit('bounce', { push, hit }); }
     }
   } else if (cap.mode === 'sliding') {
     if (wet && !wet.used) { wet.used = true; cap.vx += 9; emit('spill', wet); }

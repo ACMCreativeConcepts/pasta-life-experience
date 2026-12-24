@@ -75,7 +75,8 @@ function reset() {
   shouted = 0; clock = 0; pose = 'hold'; poseAt = 0; mood = 'cool'; trail = []; bits = []; words = [];
   shake = freeze = slow = flash = 0; endAt = 0; why = ''; left = 0;
   cam = { x: 0, y: 0, z: 1 };
-  $('cover').hidden = $('how').hidden = $('keys').hidden = true; $('rack').hidden = false; $('feet').hidden = true; $('hint').hidden = false;
+  signBoard();
+  $('cover').hidden = $('how').hidden = $('keys').hidden = $('board').hidden = true; $('rack').hidden = false; $('feet').hidden = true; $('hint').hidden = false;
   $('say').textContent = 'Tap to pop the cap'; showBest(); $('rack').className = canEarn() ? 'hot' : '';
 }
 function word(text, x, y, color = YEL, size = 1) { words.push({ text, x, y, color, size, t: 0, tilt: (Math.random() - 0.5) * 0.3 }); }
@@ -98,13 +99,16 @@ function showCover() {
   mode = 'over'; shownAt = performance.now();
   const d = cap.x, record = d > best && d > 0.5;
   if (record) best = d;
+  enterBoard(d);
   plays++; rounds++; save(); showBest();
   $('tag').textContent = record ? 'New personal best!' : `Cap ${plays}`;
   $('total').textContent = `${Math.round(d)} ft`;
   $('why').textContent = SAID[why];
   const n = cap.smashes || 0; $('smashed').hidden = !n;
   $('smashed').textContent = `${n} bottle${n > 1 ? 's' : ''} smashed: +${cap.credits} credits`;
-  const nk = nextKey(); $('rack2').textContent = canEarn() ? 'You can get a new bar key!' : nk ? `Bar keys: ${nk.price - credits} credits to ${nk.name}` : 'Bar keys';
+  $('stats').hidden = cap.landed == null;
+  $('landed').textContent = `${Math.round(cap.landed || 0)} ft`; $('bounces').textContent = cap.bounces || 0; $('cleared').textContent = cap.cleared || 0;
+  const nk = nextKey(); $('rack2').textContent = canEarn() ? 'You can get a new bar key!' : nk ? `${nk.price - credits} credits to ${nk.name}` : 'Bar keys';
   $('rack2').className = canEarn() ? 'hot' : '';
   $('beer').textContent = `You popped a ${brand.name}`; $('beer').style.cssText = brand.name ? `background:${brand.label};color:${brand.ink}` : 'display:none';
   const spot = PLACES.filter(p => d >= p[0]).pop(), next = PLACES.find(p => d < p[0]);
@@ -140,9 +144,9 @@ function onEvent(e, it) {
 
 function press(at) {
   wake();
-  if (mode === 'keys') return;
+  if (mode === 'keys' || mode === 'board') return;
   if (mode === 'how') { closeHow(); return; }
-  if (mode === 'over') { if (performance.now() - shownAt > 450) reset(); return; }
+  if (mode === 'over') { if (!fresh && performance.now() - shownAt > 450) reset(); return; }
   if (mode === 'ready') {
     mode = 'popped'; cap = popCap(Math.random); cap.key = using; $('rack').hidden = true; clock = 0; setPose('pop'); SFX.pop();
     word('TSSK!', 1.4, 3.6, YEL, 0.9); splat(0, T.mouthY, PAPER, 16, 6);
@@ -163,18 +167,55 @@ function press(at) {
     splat(0, cap.y, TEAL, 10); freeze = 0.06; shake = 0.15;
   }
 }
-addEventListener('pointerdown', e => { if (mode === 'how' || mode === 'keys' || e.target.closest('button, a')) return; e.preventDefault(); press(performance.now()); }, { passive: false });
+addEventListener('pointerdown', e => { if (mode === 'how' || mode === 'keys' || mode === 'board' || e.target.closest('button, a, article')) return; e.preventDefault(); press(performance.now()); }, { passive: false });
 addEventListener('keydown', e => {
-  if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat && !e.target.closest?.('button, a')) { e.preventDefault(); press(performance.now()); }
+  if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat && !e.target.closest?.('button, a, input')) { e.preventDefault(); press(performance.now()); }
 });
 $('again').onclick = () => { if (mode === 'over') { reset(); document.activeElement?.blur(); } };
+// ---------- top 5 (this browser only) ----------
+// fresh is a score from this round that is on the board but not signed yet. Leaving the card any way signs it.
+let top5 = [], fresh = null, mine = null, initials = '';
+const tidy = s => s.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
+try {
+  initials = tidy(localStorage.capInitials || '');
+  const saved = JSON.parse(localStorage.capTop || 'null');
+  if (Array.isArray(saved)) top5 = saved.filter(s => s && s.ft > 0).map(s => ({ who: tidy(String(s.who)) || '???', ft: Math.round(s.ft) })).sort((a, b) => b.ft - a.ft).slice(0, 5);
+  else if (best >= 1) top5 = [{ who: 'YOU', ft: Math.round(best) }]; // a best from before there was a board
+} catch {}
+function saveBoard() { try { localStorage.capTop = JSON.stringify(top5); localStorage.capInitials = initials; } catch {} }
+function enterBoard(d) {
+  const ft = Math.round(d); mine = fresh = null; $('sign').hidden = true;
+  let at = top5.findIndex(s => ft > s.ft); if (at < 0) at = top5.length; // a tie goes under the earlier score
+  if (ft < 1 || at > 4) return;
+  mine = fresh = { who: initials || '???', ft }; top5.splice(at, 0, fresh); top5.length = Math.min(top5.length, 5); saveBoard();
+  $('rank').textContent = `Number ${at + 1} on the top 5!`; $('who').value = initials; $('sign').hidden = false;
+}
+function signBoard() {
+  if (!fresh) return;
+  const who = tidy($('who').value); if (who) fresh.who = initials = who;
+  fresh = null; $('sign').hidden = true; $('who').blur(); saveBoard();
+}
+function openBoard() {
+  signBoard(); mode = 'board'; $('cover').hidden = true; $('board').hidden = false;
+  $('scores').replaceChildren(...[0, 1, 2, 3, 4].map(i => {
+    const s = top5[i], row = document.createElement('li');
+    row.className = s && s === mine ? 'on' : s ? '' : 'empty';
+    for (const t of [i + 1, s ? s.who : '---', s ? `${s.ft} ft` : '']) { const c = document.createElement('span'); c.textContent = t; row.append(c); }
+    return row;
+  }));
+  $('next').focus({ preventScroll: true });
+}
+$('who').oninput = () => { const v = tidy($('who').value); if (v !== $('who').value) $('who').value = v; };
+$('sign').onsubmit = e => { e.preventDefault(); if (!tidy($('who').value)) { $('who').focus(); return; } SFX.perfect(); openBoard(); };
+$('top').onclick = openBoard; $('next').onclick = closeHow;
+addEventListener('pagehide', signBoard);
 // How to play opens before the first round, and again from the results card.
-function openHow() { mode = 'how'; $('rack').hidden = true; $('cover').hidden = true; $('hint').hidden = true; $('how').hidden = false; drawHow(); }
+function openHow() { signBoard(); mode = 'how'; $('rack').hidden = true; $('cover').hidden = true; $('hint').hidden = true; $('how').hidden = false; drawHow(); }
 function closeHow() { wake(); reset(); document.activeElement?.blur(); }
 // The key rack: earn keys with credits and pick which one to swing.
 const nextKey = () => KEYS.find(k => !owned.includes(k.id));
 const canEarn = () => KEYS.some(k => !owned.includes(k.id) && credits >= k.price);
-function openKeys() { mode = 'keys'; for (const id of ['cover', 'hint', 'feet']) $(id).hidden = true; $('keys').hidden = false; listKeys(); }
+function openKeys() { signBoard(); mode = 'keys'; for (const id of ['cover', 'hint', 'feet']) $(id).hidden = true; $('keys').hidden = false; listKeys(); }
 function listKeys() {
   $('bank').textContent = `${credits} credits`;
   $('list').replaceChildren(...KEYS.map(k => {
