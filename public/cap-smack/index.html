@@ -33,6 +33,20 @@ header p{margin:4px 0 0;background:var(--ink);padding:2px 8px;width:max-content}
 #cover p{margin:0 0 8px;background:var(--paper);color:var(--ink);padding:4px 10px;font-size:20px}
 #cover #tag{display:inline-block;background:var(--ink);color:var(--paper)}
 #again{margin-top:8px;width:100%;min-height:56px;font-size:30px;background:var(--teal);color:var(--ink);border:4px solid var(--ink);cursor:pointer}
+#cover article{max-height:calc(100dvh - 28px);overflow-y:auto;touch-action:pan-y}
+#stats{margin:0 0 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#stats[hidden],#sign[hidden]{display:none}
+#sign:not([hidden])~#row,#sign:not([hidden])~#help,#sign:not([hidden])~.more{display:none}
+#stats div{background:var(--ink);color:var(--paper);padding:6px 2px;display:flex;flex-direction:column-reverse;justify-content:flex-end}
+#stats dt{font-size:16px;line-height:1.05}
+#stats dd{margin:0;font:400 28px/1.1 Bangers,Impact,sans-serif;color:var(--yellow)}
+#sign{margin:0 0 8px;background:var(--yellow);color:var(--ink);border:4px solid var(--ink);padding:8px;display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px}
+#sign label{grid-column:1/-1;font-size:20px;line-height:1.1}
+#rank{display:block;font:400 26px/1.1 Bangers,Impact,sans-serif}
+#who{width:100%;height:50px;border:3px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);font:400 34px/1 Bangers,Impact,sans-serif;letter-spacing:.2em;text-align:center;text-transform:uppercase;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#sign button{font-size:24px;background:var(--teal);color:var(--ink);border:3px solid var(--ink);cursor:pointer}
+#row{margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px}
+#top{font-size:20px;background:var(--paper);color:var(--ink);border:4px solid var(--ink);cursor:pointer}
 #cover #beer{display:inline-block;border:3px solid var(--ink)}
 #cover #smashed{background:var(--yellow);border:3px solid var(--ink)}
 #help{margin-top:10px;min-height:44px;width:100%;font-size:20px;background:none;border:0;color:var(--paper);text-decoration:underline;cursor:pointer;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
@@ -50,13 +64,13 @@ header p{margin:4px 0 0;background:var(--ink);padding:2px 8px;width:max-content}
 #go{grid-column:1/-1;min-height:58px;font-size:32px;background:var(--teal);color:var(--ink);border:4px solid var(--paper);cursor:pointer}
 #side{display:flex;flex-flow:row-reverse wrap;gap:8px}#rack[hidden]{display:none}
 #rack{pointer-events:auto;min-width:86px;height:44px;font-size:18px;color:var(--ink);background:var(--paper);border:3px solid var(--ink);cursor:pointer}
-#rack2{margin-top:8px;width:100%;min-height:44px;font-size:20px;background:var(--paper);color:var(--ink);border:4px solid var(--ink);cursor:pointer}
+#rack2{min-height:44px;line-height:1.05;font-size:20px;background:var(--paper);color:var(--ink);border:4px solid var(--ink);cursor:pointer}
 #rack.hot,#rack2.hot{background:var(--yellow)}
-#keys{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;background:var(--ink);background-image:radial-gradient(#2c2052 28%,transparent 30%);background-size:14px 14px;padding:14px;display:grid;place-items:center}
-#keys[hidden]{display:none}
-#keys section{width:min(480px,100%);display:grid;gap:10px;text-align:center}
-#keys h2{margin:0;font:400 44px/1 Bangers,Impact,sans-serif;color:var(--yellow);transform:rotate(-2deg)}
-#keys p{margin:0}
+#keys,#board{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;background:var(--ink);background-image:radial-gradient(#2c2052 28%,transparent 30%);background-size:14px 14px;padding:14px;display:grid;place-items:center}
+#keys[hidden],#board[hidden]{display:none}
+#keys section,#board section{width:min(480px,100%);display:grid;gap:10px;text-align:center}
+#keys h2,#board h2{margin:0;font:400 44px/1 Bangers,Impact,sans-serif;color:var(--yellow);transform:rotate(-2deg)}
+#keys p,#board p{margin:0}
 #bank{justify-self:center;background:var(--teal);color:var(--ink);padding:3px 14px;font-size:22px}
 #list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 #list li{display:grid;grid-template-columns:84px minmax(0,1fr) 92px;gap:10px;align-items:center;background:var(--paper);color:var(--ink);border:4px solid var(--paper);padding:6px 8px;text-align:left}
@@ -67,8 +81,14 @@ header p{margin:4px 0 0;background:var(--ink);padding:2px 8px;width:max-content}
 #list span{display:block;font-size:16px;line-height:1.15}
 #list button{min-height:48px;font-size:18px;line-height:1.05;background:var(--yellow);color:var(--ink);border:3px solid var(--ink);cursor:pointer}
 #list button:disabled{background:none;border-color:transparent;cursor:default}
-#done{min-height:56px;font-size:30px;background:var(--teal);color:var(--ink);border:4px solid var(--paper);cursor:pointer}
-@media(max-height:640px){#cover article{padding:10px 14px}#cover .big{font-size:60px;margin:4px 0}#cover p{font-size:18px;margin-bottom:5px;padding:2px 8px}#again{min-height:50px}}
+#scores{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#scores li{display:grid;grid-template-columns:44px 1fr auto;align-items:center;background:var(--paper);color:var(--ink);padding:8px 14px;text-align:left;font:400 36px/1.1 Bangers,Impact,sans-serif}
+#scores li span:first-child{color:#c4125a}
+#scores li span:nth-child(2){letter-spacing:.12em}
+#scores li.on{background:var(--yellow)}
+#scores li.empty{background:#fff8ea40;color:var(--paper)}#scores li.empty span:first-child{color:var(--paper)}
+#done,#next{min-height:56px;font-size:30px;background:var(--teal);color:var(--ink);border:4px solid var(--paper);cursor:pointer}
+@media(max-height:640px){#cover article{padding:10px 14px}#cover .big{font-size:60px;margin:4px 0}#cover p{font-size:18px;margin-bottom:5px;padding:2px 8px}#again{min-height:46px;margin-top:0}#stats,#sign{margin-bottom:5px}#stats div{padding:3px 2px}#stats dd{font-size:24px}#sign{padding:5px 8px;gap:4px 8px}#who{height:44px}#row{margin-top:5px}}
 button:focus-visible{outline:4px solid var(--yellow);outline-offset:2px}
 .more{display:inline-block;padding:10px;color:var(--paper);font-size:18px}
 #cover #help{width:auto;margin:4px 0 0;padding:0 8px}
@@ -110,7 +130,9 @@ a:focus-visible{outline:4px solid var(--yellow);outline-offset:2px}
 <div id="hint"><span id="say">Tap to pop the cap</span></div>
 <div id="cover" hidden><article>
   <p id="tag"></p><div id="total" class="big"></div><p id="why"></p><p id="place"></p><p id="smashed" hidden></p><p id="beer"></p>
-  <button id="again">Go again</button><button id="rack2">Bar keys</button><button id="help">How to play</button><a class="more" href="/#games">More Pasta Life games</a>
+  <dl id="stats"><div><dt>First landing</dt><dd id="landed"></dd></div><div><dt>Bounces</dt><dd id="bounces"></dd></div><div><dt>Bottles cleared</dt><dd id="cleared"></dd></div></dl>
+  <form id="sign" hidden><label for="who"><span id="rank"></span>Put in your initials</label><input id="who" maxlength="3" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="ABC"><button>Save</button></form>
+  <button id="again">Go again</button><div id="row"><button id="rack2">Bar keys</button><button id="top">Top 5</button></div><button id="help">How to play</button><a class="more" href="/#games">More Pasta Life games</a>
 </article></div>
 <div id="how"><section>
   <h2>How to play</h2>
@@ -124,6 +146,11 @@ a:focus-visible{outline:4px solid var(--yellow);outline-offset:2px}
   <ul id="list"></ul>
   <p>Smash beer bottles to earn credits.</p>
   <button id="done">Back to the bar</button>
+</section></div>
+<div id="board" hidden><section>
+  <h2>Top 5</h2><p>Longest smacks on this device</p>
+  <ol id="scores"></ol>
+  <button id="next">Go again</button>
 </section></div>
 </div>
 <script>
