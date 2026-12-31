@@ -85,13 +85,14 @@ function GameCard({ game }: { game: Game }) {
   );
 }
 
-// Games drawn as plain HTML pages in public/<name>. Their pictures come with them.
+// Every live game gets the same card: a 1200x630 picture, a line about it and a button.
 interface ArcadeGame {
   href: string;
   image: string;
   title: string;
   description: string;
   action: string;
+  badge: string;
   color: string;
 }
 
@@ -103,6 +104,7 @@ const arcadeGames: ArcadeGame[] = [
     description:
       "Pick your pasta, sauce and toppings. See it, save it, then come in and eat it.",
     action: "Start Building →",
+    badge: "NEW",
     color: "#ff6b1a",
   },
   {
@@ -112,7 +114,28 @@ const arcadeGames: ArcadeGame[] = [
     description:
       "Toss the meatball. Smack it down the counter. See how far it goes.",
     action: "Play Now →",
+    badge: "NEW",
     color: "#3ecf6a",
+  },
+  {
+    href: "/games/tictactoe",
+    image: "/images/game-assets/tictac-pasta-card.jpg",
+    title: "Tic-Tac Pasta",
+    description:
+      "A classic game with a pasta twist. Bowtie vs. Ravioli. Challenge the AI or play with a friend.",
+    action: "Play Now →",
+    badge: "LIVE",
+    color: "#ffd700",
+  },
+  {
+    href: "/games/trivia",
+    image: "/images/game-assets/pasta-trivia-card.jpg",
+    title: "Pasta Trivia",
+    description:
+      "10 questions. Pasta facts and GP deep cuts. How much do you actually know? Prove it.",
+    action: "Play Now →",
+    badge: "LIVE",
+    color: "#ff5a3c",
   },
 ];
 
@@ -132,12 +155,12 @@ function ArcadeGameCard({ game }: { game: ArcadeGame }) {
         className="w-full h-auto"
       />
 
-      {/* New badge */}
+      {/* Badge */}
       <span
         className="absolute top-3 left-3 text-[10px] font-[family-name:var(--font-oswald)] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full"
         style={{ background: "#0d0d0d", color: "#f5f5f5", border: `1px solid ${game.color}` }}
       >
-        ✨ NEW
+        ✨ {game.badge}
       </span>
 
       <div className="flex-1 flex flex-col gap-3 p-6 text-center">
@@ -156,113 +179,6 @@ function ArcadeGameCard({ game }: { game: ArcadeGame }) {
           {game.action}
         </span>
       </div>
-    </a>
-  );
-}
-
-function PlayableGameCard() {
-  return (
-    <a
-      href="/games/tictactoe"
-      className="relative overflow-hidden rounded-2xl border-2 bg-[#1a1a1a] p-6 flex flex-col gap-4 transition-all duration-300 hover:-translate-y-1 cursor-pointer group"
-      style={{ borderColor: "#ffd700" }}
-    >
-      {/* Live badge */}
-      <div className="absolute top-3 right-3 flex items-center gap-1">
-        <span
-          className="text-[10px] font-[family-name:var(--font-oswald)] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full"
-          style={{ background: "rgba(255, 215, 0, 0.3)", color: "#ffd700", border: "1px solid #ffd700" }}
-        >
-          ✨ LIVE
-        </span>
-      </div>
-
-      {/* Logo - Prominently Featured */}
-      <div className="flex justify-center items-center my-4">
-        <img
-          src="/images/game-assets/tictac-pasta-logo.png"
-          alt="Tic-Tac-Pasta"
-          className="w-full max-w-2xl h-auto object-contain"
-          style={{
-            filter: 'drop-shadow(0 6px 16px rgba(255, 215, 0, 0.4))',
-            maxHeight: '280px',
-          }}
-        />
-      </div>
-
-      {/* Description */}
-      <div>
-        <p className="text-[#f5f5f5]/70 text-sm font-[family-name:var(--font-inter)] leading-relaxed text-center mb-4">
-          A classic game with a pasta twist. Bowtie vs. Ravioli. Challenge the AI or play with a friend.
-        </p>
-      </div>
-
-      {/* Play button */}
-      <button
-        className="mt-auto py-3 px-6 rounded-full text-center font-[family-name:var(--font-oswald)] font-bold uppercase tracking-wider text-sm border-2 border-[#ffd700] text-[#ffd700] group-hover:bg-[#ffd700] group-hover:text-[#0d0d0d] transition-all"
-      >
-        Play Now →
-      </button>
-
-      {/* Color glow */}
-      <div
-        className="absolute -bottom-8 -right-8 w-32 h-32 rounded-full pointer-events-none opacity-20 group-hover:opacity-30 transition-opacity"
-        style={{ background: "#ffd700", filter: "blur(30px)" }}
-      />
-    </a>
-  );
-}
-
-function TriviaGameCard() {
-  return (
-    <a
-      href="/games/trivia"
-      className="relative overflow-hidden rounded-2xl border-2 bg-[#1a1a1a] p-6 flex flex-col gap-4 transition-all duration-300 hover:-translate-y-1 cursor-pointer group"
-      style={{ borderColor: "#e63030" }}
-    >
-      {/* Live badge */}
-      <div className="absolute top-3 right-3 flex items-center gap-1">
-        <span
-          className="text-[10px] font-[family-name:var(--font-oswald)] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full"
-          style={{ background: "rgba(230, 48, 48, 0.25)", color: "#e63030", border: "1px solid #e63030" }}
-        >
-          ✨ LIVE
-        </span>
-      </div>
-
-      {/* Title treatment */}
-      <div className="flex-1 flex flex-col items-center justify-center text-center my-4">
-        <span className="text-5xl mb-3">🧠</span>
-        <p
-          className="font-[family-name:var(--font-oswald)] font-bold uppercase leading-tight"
-          style={{
-            fontSize: "clamp(1.6rem, 5vw, 2.2rem)",
-            background: "linear-gradient(135deg, #e63030, #ff6b1a, #ffd700)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
-          Pasta Trivia
-        </p>
-      </div>
-
-      {/* Description */}
-      <p className="text-[#f5f5f5]/70 text-sm font-[family-name:var(--font-inter)] leading-relaxed text-center mb-4">
-        10 questions. Pasta facts and GP deep cuts. How much do you actually
-        know? Prove it.
-      </p>
-
-      {/* Play button */}
-      <span className="mt-auto py-3 px-6 rounded-full text-center font-[family-name:var(--font-oswald)] font-bold uppercase tracking-wider text-sm border-2 border-[#e63030] text-[#e63030] group-hover:bg-[#e63030] group-hover:text-white transition-all">
-        Play Now →
-      </span>
-
-      {/* Color glow */}
-      <div
-        className="absolute -bottom-8 -left-8 w-32 h-32 rounded-full pointer-events-none opacity-20 group-hover:opacity-30 transition-opacity"
-        style={{ background: "#e63030", filter: "blur(30px)" }}
-      />
     </a>
   );
 }
@@ -287,8 +203,6 @@ export default function GamesSection() {
             {arcadeGames.map((game) => (
               <ArcadeGameCard key={game.href} game={game} />
             ))}
-            <PlayableGameCard />
-            <TriviaGameCard />
           </div>
         </div>
 
