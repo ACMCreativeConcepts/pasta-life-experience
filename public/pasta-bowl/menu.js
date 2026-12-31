@@ -61,8 +61,15 @@ const PROTEIN = [
   { c: 'u', name: 'Bacon Bits', rank: 8, m: [0, 0, 0, 1], words: { smoky: 2, savory: 1 }, say: 'bacon bits add a smoky, salty crunch' },
   { c: 'v', name: 'Shredded Brisket', rank: 10, m: [0, 0, 0, 3], words: { smoky: 1, rich: 2 }, say: 'shredded brisket turns it rich and beefy' },
 ];
-const TOPPINGS = [...VEGGIES, ...PROTEIN];
+// The finishing touch. These go on last, sit on top of everything, and get their own line in the description.
+const GARNISH = [
+  { c: 'w', name: 'Italian Parsley', note: 'Chopped', m: [0, 0, 1, 0], words: { fresh: 1 }, say: 'chopped Italian parsley' },
+  { c: 'x', name: 'Basil Leaves', note: 'Chiffonade cut', m: [0, 0, 1, 0], words: { herby: 1 }, say: 'ribbons of fresh basil' },
+  { c: 'y', name: 'Grated Parmesan Cheese', m: [0, 0, 0, 0], words: { savory: 1, nutty: 1 }, say: 'a snowfall of grated Parmesan' },
+  { c: 'z', name: 'Toasted Lemon Wheel', m: [0, 0, 1, 0], words: { bright: 2 }, say: 'a toasted lemon wheel to squeeze over the top' },
+];
+const TOPPINGS = [...VEGGIES, ...PROTEIN, ...GARNISH];
 const pick = (list, c) => list.find(i => i.c === c);
 const label = i => i.label || i.name;
 const low = i => i.low || label(i).toLowerCase();
-if (typeof module !== 'undefined') module.exports = { PASTA, SAUCE, VEGGIES, PROTEIN, TOPPINGS, pick, label, low };
+if (typeof module !== 'undefined') module.exports = { PASTA, SAUCE, VEGGIES, PROTEIN, GARNISH, TOPPINGS, pick, label, low };
