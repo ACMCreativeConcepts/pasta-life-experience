@@ -101,10 +101,10 @@ function pile(R, n, draw, reach = 122, size = 1.3) { // short pasta, heaped: out
 }
 const SHAPES = {
   tortellini(c, i) { // a filled round folded into a ring: wide flap behind, plump belly in front, small dark hole
-    const deep = mix(c, '#b8741c', 0.34), ink = (w, f) => { g.strokeStyle = INK; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.beginPath(); f(); g.stroke(); };
+    const deep = mix(c, '#7a3c10', 0.24), ink = (w, f) => { g.strokeStyle = INK; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.beginPath(); f(); g.stroke(); };
     const tone = (n, f, r = 0.95) => { for (let k = 0; k < n; k++) for (let m = 0; m < 3; m++) { const [x, y, a] = f(k / (n - 1)), q = m * 2 + 1.5; dot(x - Math.cos(a) * q, y - Math.sin(a) * q, r * (1 - m * 0.26), mix(c, '#5a3010', 0.72)); } };
     if (i % 2) g.scale(1, -1);
-    if (i % 3 === 2) { // seen from the front, with the flap standing up in a point
+    if ((i + Math.floor(i / 3)) % 3 === 2) { // seen from the front, with the flap standing up in a point
       const flap = () => { g.moveTo(-23, 4); g.bezierCurveTo(-20, -8, -9, -13, -1, -25); g.bezierCurveTo(8, -15, 19, -9, 24, 3); g.bezierCurveTo(20, 15, 9, 20, 0, 20); g.bezierCurveTo(-10, 20, -20, 15, -23, 4); g.closePath(); };
       shape(flap, deep, 3); inside(flap, () => { g.beginPath(); g.ellipse(0, -3, 17, 17, 0, 0, TAU); g.fillStyle = c; g.fill(); line(light(c, 0.55), 2, -9, -10, -1, -20); });
       const belly = () => { g.moveTo(-15, 7); g.bezierCurveTo(-16, -4, -8, -9.5, 0, -9.5); g.bezierCurveTo(9, -9.5, 16.5, -3, 15.5, 6); g.bezierCurveTo(14.5, 13, 8, 15, 1, 14); g.bezierCurveTo(-6, 13, -13, 14, -15, 7); g.closePath(); };
@@ -161,7 +161,7 @@ const long = { // width, colors, extra mark
   c: [74, 11, ['#d6ec9a', '#c4e07e'], (arc, c, w) => { g.save(); g.translate(w * 0.3, w * 0.3); arc('#3f8a34', 2.6); g.restore(); shineLine(arc, c, w); }],
   e: [92, 9.5, [WHEAT, '#ffdf98'], shineLine], f: [46, 17.5, ['#f7d183', '#ffe3a4', '#fbda92'], (arc, c, w) => { arc(dark(c, 0.16), 1.6, w * 0.3); arc(light(c, 0.4), 1.8, -w * 0.3); }, true],
 };
-const short = { d: [25, 'tortellini', ['#fbd873', '#ffe08a', '#f6cd63']], g: [36, 'cavatappi', ['#fbd070']], h: [46, 'penne', ['#f3d79c']], i: [42, 'bowtie', ['#fad581']],
+const short = { d: [25, 'tortellini', ['#fbd873', '#e8553a', '#9cc04e']], g: [36, 'cavatappi', ['#fbd070']], h: [46, 'penne', ['#f3d79c']], i: [42, 'bowtie', ['#fad581']],
   j: [36, 'fusilli', ['#fbd57c', '#ffdf98']], k: [42, 'ziti', ['#f9d88c', '#ffe2a0']] };
 const ALL = [...'abcdefghijk'];
 // top: just the few pieces that poke out through the sauce
@@ -299,11 +299,11 @@ function table(w, h) { // one of the painted tables, spray paint and all. Origin
 // ---------- the whole bowl ----------
 const seedOf = b => (b.p || '?').charCodeAt(0) * 131 + 5;
 function base(b) { // plate, sauce and pasta: the slow part, so callers keep a copy
-  plate(); const s = SAUCES[b.s], tint = c => s ? mix(c, light(s.c, 0.12), s.coat * (short[b.p] ? 0.72 : 1)) : c; g.scale(1.07, 1.07);
+  plate(); const s = SAUCES[b.s], tint = c => s ? mix(c, light(s.c, 0.12), s.coat * (b.p === 'd' ? 0.36 : short[b.p] ? 0.72 : 1)) : c; g.scale(1.07, 1.07);
   if (s) saucePool(s, rng(3));
   if (!b.p) { if (s) sauceTop(s, rng(9)); return; }
   NOODLES[b.p](rng(seedOf(b)), tint);
-  if (s) { sauceTop({ ...s, bits: [], gloss: 0, pat: 0, eggs: 0, oil: 0 }, rng(9)); if (s.ladle) NOODLES[b.p](rng(seedOf(b) + 77), c => mix(c, s.c, Math.min(0.75, s.coat + 0.12)), true); sauceTop({ ...s, ladle: '', swirl: '' }, rng(12)); }
+  if (s) { sauceTop({ ...s, bits: [], gloss: 0, pat: 0, eggs: 0, oil: 0 }, rng(9)); if (s.ladle) NOODLES[b.p](rng(seedOf(b) + 77), c => mix(c, s.c, Math.min(0.75, s.coat + 0.12) * (b.p === 'd' ? 0.5 : 1)), true); sauceTop({ ...s, ladle: '', swirl: '' }, rng(12)); }
 }
 const bases = new Map();
 function baseImage(b, px) {
