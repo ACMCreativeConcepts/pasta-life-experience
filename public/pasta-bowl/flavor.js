@@ -12,19 +12,20 @@ function bars(b) {
   return { Creamy: top(creamy), Heat: top(heat), Fresh: top(fresh * 0.7), Hearty: top(hearty * 0.8) };
 }
 function ranked(b) {
-  const sum = {}; for (const i of parts(b)) for (const w in i.words) sum[w] = (sum[w] || 0) + i.words[w] * (TOPPINGS.includes(i) ? 0.6 : 1); // the sauce leads
+  const sum = {}; for (const i of parts(b)) for (const w in i.words) sum[w] = (sum[w] || 0) + i.words[w] * (GARNISH.includes(i) ? 0.4 : TOPPINGS.includes(i) ? 0.6 : 1); // the sauce leads
   return Object.keys(sum).sort((x, y) => sum[y] - sum[x]);
 }
 function describe(b) {
   const pasta = pick(PASTA, b.p), sauce = pick(SAUCE, b.s), heat = total(b)[1], w = ranked(b).slice(0, 2);
   const kick = heat >= 6 ? 'seriously hot' : heat >= 4 ? 'properly spicy' : heat ? 'a little kick' : '';
   const head = kick === 'a little kick' ? `${list(w)}, with a little kick` : list([...w, kick].filter(Boolean));
-  const tops = b.t.map(c => pick(TOPPINGS, c)).filter(Boolean).sort((x, y) => y.rank - x.rank), stars = tops.slice(0, 3), rest = tops.slice(3);
+  const tops = b.t.map(c => pick(TOPPINGS, c)).filter(i => i && !GARNISH.includes(i)).sort((x, y) => y.rank - x.rank), stars = tops.slice(0, 3), rest = tops.slice(3);
   let text = `${pasta.say} in ${sauce.say}.`;
   if (stars.length) text += ` ${cap(stars.length === 3 ? `${stars[0].say}, ${stars[1].say}, and ${stars[2].say}` : stars.map(i => i.say).join(', and '))}.`;
   if (rest.length) text += rest.length > 5 ? ` Then ${rest.length} more toppings pile on, because why not.` : ` Plus ${list(rest.map(low))} for good measure.`;
+  const finish = GARNISH.filter(i => b.t.includes(i.c)); if (finish.length) text += ` Finished with ${list(finish.map(i => i.say))}.`;
   const m = bars(b);
-  text += ' ' + (heat >= 4 ? 'Keep a cold drink close.' : tops.length > 9 ? 'Bring a friend and a big fork.' : m.Creamy >= 4 && m.Hearty >= 4 ? 'Pure comfort. Plan a nap.' : m.Creamy >= 4 ? 'You will want to scrape the bowl.' : m.Hearty >= 4 ? 'Come hungry.' : m.Fresh >= 4 ? 'Big flavor that still feels light.' : tops.length ? 'Twirl, bite, repeat.' : 'Simple, and that is the point.');
+  text += ' ' + (heat >= 4 ? 'Keep a cold drink close.' : tops.length > 9 ? 'Bring a friend and a big fork.' : m.Creamy >= 4 && m.Hearty >= 4 ? 'Pure comfort. Plan a nap.' : m.Creamy >= 4 ? 'You will want to scrape the bowl.' : m.Hearty >= 4 ? 'Come hungry.' : m.Fresh >= 4 ? 'Big flavor that still feels light.' : tops.length || finish.length ? 'Twirl, bite, repeat.' : 'Simple, and that is the point.');
   return { head: `${cap(head)}.`, text };
 }
 

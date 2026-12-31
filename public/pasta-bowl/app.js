@@ -21,6 +21,7 @@ const STEPS = [
   { key: 's', tab: 'Sauce', ask: 'Pick your sauce', tip: 'Choose one.', items: SAUCE },
   { key: 't', tab: 'Veggies', ask: 'Pile on veggies and cheese', tip: 'As many as you like, or none.', items: VEGGIES },
   { key: 't', tab: 'Protein', ask: 'Add protein', tip: 'As many as you like, or none.', items: PROTEIN },
+  { key: 't', tab: 'Garnish', ask: 'Finish it with a garnish', tip: 'The last touch. As many as you like, or none.', items: GARNISH },
 ];
 let bowl = empty();   // the bowl on screen
 let mode = 'draft';   // draft: being built. saved: already on this phone. shared: came from a link
@@ -61,7 +62,7 @@ $('begin').onclick = () => { clearLink(); const d = getDraft(); if (d) open(d.b,
 $('fresh').onclick = $('another').onclick = startNew;
 $('surprise').onclick = () => {
   clearLink(); const any = a => a[Math.floor(Math.random() * a.length)].c, some = (a, n) => { const l = a.map(i => i.c), o = []; while (o.length < n) o.push(l.splice(Math.floor(Math.random() * l.length), 1)[0]); return o; };
-  const b = { p: any(PASTA), s: any(SAUCE), t: [...some(VEGGIES, 2 + Math.floor(Math.random() * 3)), ...some(PROTEIN, Math.random() < 0.85 ? 1 : 0)], name: '' }; open(b, 'draft', 'result');
+  const b = { p: any(PASTA), s: any(SAUCE), t: [...some(VEGGIES, 2 + Math.floor(Math.random() * 3)), ...some(PROTEIN, Math.random() < 0.85 ? 1 : 0), ...some(GARNISH, 1 + Math.floor(Math.random() * 2))], name: '' }; open(b, 'draft', 'result');
 };
 $('home').onclick = () => { clearLink(); if (mode === 'draft') keepDraft(); show('start'); };
 $('mine').onclick = () => { clearLink(); show('bowls'); };
@@ -70,7 +71,7 @@ $('mine').onclick = () => { clearLink(); show('bowls'); };
 const count = i => { const s = STEPS[i]; return s.key === 't' ? bowl.t.filter(c => pick(s.items, c)).length : bowl[s.key] ? 1 : 0; };
 function drawTabs() {
   $('tabs').replaceChildren(...STEPS.map((s, i) => { const n = count(i), b = make('button', { onclick: () => go(i) }, s.tab, make('small', { textContent: s.key === 't' ? (n ? `${n} added` : 'Optional') : n ? '✓ Picked' : 'Pick 1' })); if (i === step) b.setAttribute('aria-current', 'step'); return b; }));
-  const last = step === 3, ok = last ? done(bowl) : STEPS[step].key === 't' || count(step) > 0, need = !bowl.p ? 'a pasta' : 'a sauce';
+  const last = step === STEPS.length - 1, ok = last ? done(bowl) : STEPS[step].key === 't' || count(step) > 0, need = !bowl.p ? 'a pasta' : 'a sauce';
   $('next').disabled = !ok; $('next').textContent = last ? (ok ? 'See my bowl' : `Pick ${need} first`) : ok ? `Next: ${STEPS[step + 1].tab}` : `Pick ${STEPS[step].key === 'p' ? 'a pasta' : 'a sauce'}`;
 }
 function drawBuild() {
@@ -89,7 +90,7 @@ function choose(i) {
 }
 function go(i) { step = i; show('build'); }
 $('back').onclick = () => step ? go(step - 1) : show('start');
-$('next').onclick = () => step < 3 ? go(step + 1) : (($('told').textContent = ''), show('result'));
+$('next').onclick = () => step < STEPS.length - 1 ? go(step + 1) : (($('told').textContent = ''), show('result'));
 
 // ---------- result ----------
 const title = () => bowl.name.trim() || 'My Pasta Bowl';
@@ -119,8 +120,8 @@ $('sback').onclick = $('shback').onclick = () => show('result');
 
 // ---------- server ----------
 function drawServer() {
-  $('sname').textContent = title(); const of = l => bowl.t.map(c => pick(l, c)).filter(Boolean).map(label).join(', ') || 'None';
-  $('order').replaceChildren(...[['Pasta', label(pick(PASTA, bowl.p))], ['Sauce', label(pick(SAUCE, bowl.s))], ['Veggies and cheese', of(VEGGIES)], ['Protein', of(PROTEIN)]].map(([a, b]) => make('div', {}, make('dt', { textContent: a }), make('dd', { textContent: b }))));
+  $('sname').textContent = title(); const of = l => bowl.t.map(c => pick(l, c)).filter(Boolean).map(i => label(i) + (i.note ? ` (${i.note.toLowerCase()})` : '')).join(', ') || 'None';
+  $('order').replaceChildren(...[['Pasta', label(pick(PASTA, bowl.p))], ['Sauce', label(pick(SAUCE, bowl.s))], ['Veggies and cheese', of(VEGGIES)], ['Protein', of(PROTEIN)], ['Garnish', of(GARNISH)]].map(([a, b]) => make('div', {}, make('dt', { textContent: a }), make('dd', { textContent: b }))));
 }
 
 // ---------- share ----------

@@ -206,28 +206,53 @@ const TOP = {
   t: { n: 40, r: 8.5, z: 4, draw(i, R) { shape(blob(8, 8, 0.2, R), ['#9a4c26', '#8a4020', '#b0602f'][i % 3], 2.6); dot(-2, -3, 2.6, '#dc9460', 1.5); dot(2, 2, 1.6, '#5a2410'); } },
   u: { n: 40, r: 7, z: 6, draw(i, R) { const c = i % 3 ? '#a8281c' : '#7a1810'; shape(poly(-7, -3 - R() * 2, 5, -5, 7, 2 + R() * 2, -4, 5), c, 2.4); line('#ffc4a0', 1.8, -4, 0, 4, -1); } },
   v: { n: 20, r: 17, z: 5, draw(i, R) { const c = ['#8a4426', '#a35a34', '#74371e'][i % 3]; for (const [y, l] of [[-6, 20], [6, 21], [0, 25]]) { const a = R() * 6 - 3, b = R() * 6 - 3, q = [-l, y + a, -l * 0.3, y - 5 + b, l * 0.3, y + 5 + a, l, y + b], k = mix(c, '#d08a5a', R() * 0.35); line(INK, 8, ...q); line(k, 4.8, ...q); line(light(k, 0.35), 1.3, ...q); } line('#5a2410', 1.6, -12, -3, 10, -2); } },
+  // garnishes: top means they lie over everything else, and never push a topping aside
+  w: { n: 54, r: 6, z: 8, top: 1, draw(i, R) { // chopped parsley: tiny ragged leaf bits
+    const c = ['#2f8f33', '#48ad42', '#237a2b'][i % 3], s = 0.8 + R() * 0.45; g.scale(s, s);
+    if (i % 6 === 5) { line(INK, 4.6, -6, 1, 6, -1); line('#8fce62', 2.4, -6, 1, 6, -1); return; }
+    shape(() => { g.moveTo(-7, 1); g.quadraticCurveTo(-6, -5, -2.5, -3); g.quadraticCurveTo(-1, -8, 2, -4); g.quadraticCurveTo(7, -6, 6, -0.5); g.quadraticCurveTo(8, 4, 3, 3.5); g.quadraticCurveTo(1, 7, -2, 3.5); g.quadraticCurveTo(-6, 5, -7, 1); g.closePath(); }, c, 1.8); line('#b8e88a', 1.1, -4, 0.5, 3.5, -0.5);
+  } },
+  x: { n: 21, r: 15, slim: 1, z: 8.2, top: 1, icon: [7, 20, 0.95], draw(i, R) { // basil chiffonade: long thin ribbons of leaf that curl and twist
+    const c = ['#2f9440', '#43ad4c', '#237d36'][i % 3], a0 = (R() - 0.5) * 1.2, bend = (R() < 0.5 ? -1 : 1) * (1.6 + R() * 1.5), L = 46 + R() * 18, w = 2.7 + R() * 0.8, mid = []; let x = 0, y = 0, a = a0 - bend / 2;
+    for (let k = 0; k <= 16; k++) { mid.push([x, y, a]); a += bend / 16 * (k > 10 ? -0.7 : 1.35); x += Math.cos(a) * L / 16; y += Math.sin(a) * L / 16; }
+    const cx = mid.reduce((n, m) => n + m[0], 0) / 17, cy = mid.reduce((n, m) => n + m[1], 0) / 17, side = s => mid.map(([x, y, a], k) => { const h = s * w * Math.min(1, 0.35 + Math.min(k, 16 - k) * 0.3) * (0.72 + 0.28 * Math.cos(k * 0.75 + i)); return [x - cx - Math.sin(a) * h, y - cy + Math.cos(a) * h]; }), up = side(-1), dn = side(1);
+    const band = (f, t) => () => { [...up.slice(f, t + 1), ...dn.slice(f, t + 1).reverse()].forEach((q, k) => g[k ? 'lineTo' : 'moveTo'](...q)); g.closePath(); };
+    shape(band(0, 16), c, 3.4); g.fillStyle = c; g.beginPath(); band(0, 16)(); g.fill(); const f = 4 + i % 5; g.fillStyle = '#a4dc80'; g.beginPath(); band(f, f + 4)(); g.fill();
+    g.strokeStyle = '#d2f3ae'; g.lineWidth = 0.9; g.beginPath(); up.slice(1, f).forEach(([x, y], k) => g.lineTo(x * 0.65 + dn[k + 1][0] * 0.35, y * 0.65 + dn[k + 1][1] * 0.35)); g.stroke();
+  } },
+  y: { n: 720, r: 2, z: 8.4, top: 1, reach: 118, heap: 1, draw(i, R) { // grated Parmesan: a dusting of fine specks, thickest in the middle
+    const q = 1 + R() * 1.25, f = 0.7 + R() * 0.3; dot(0.4, 0.6, q + 0.55, '#a88448', q * f + 0.55); dot(0, 0, q, ['#fffbe8', '#fff3c8', '#ffeaae'][i % 3], q * f);
+  } },
+  z: { n: 1, r: 46, z: 9, top: 1, spot: [104, -92, 0.25], draw() { // toasted lemon wheel, resting on the edge of the bowl
+    shape(oval(0, 0, 45), '#ffd21f', 4); g.globalAlpha = 0.6; for (const [a, l] of [[0.3, 0.8], [2.2, 0.6], [3.9, 1]]) { g.strokeStyle = '#a8561a'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.arc(0, 0, 41, a, a + l); g.stroke(); } g.globalAlpha = 1;
+    dot(0, 0, 38, '#fff6d8');
+    for (let k = 0; k < 9; k++) at(0, 0, k / 9 * TAU, () => { const p = () => { g.moveTo(5, 0); g.lineTo(30, -9.6); g.quadraticCurveTo(36, 0, 30, 9.6); g.closePath(); }; shape(p, k % 3 === 1 ? '#f5b52c' : '#ffd84a', 0); inside(p, () => { g.globalAlpha = 0.75; line('#9c4a16', k % 2 ? 7 : 4.5, 34, -9, 34, 9); g.globalAlpha = 0.4; dot(26, k % 2 ? 4 : -4, 6, '#b8601c', 4); g.globalAlpha = 1; line('#fff3b0', 1.6, 12, -1.5, 23, -4); }); g.beginPath(); p(); g.strokeStyle = '#c98a1c'; g.lineWidth = 1.4; g.lineJoin = 'round'; g.stroke(); });
+    dot(0, 0, 3.4, '#fff6d8'); g.save(); g.beginPath(); g.arc(0, 0, 37, 0, TAU); g.clip(); g.globalAlpha = 0.5; for (const x of [-20, 2, 24]) line('#6e2f0e', 4.5, x - 9, -40, x + 9, 40); g.restore();
+  } },
 };
 // Where every piece goes. Each new topping finds the emptiest spots, so nothing already in the bowl moves.
 function place(tops) {
   const out = [];
   for (const c of tops) {
     const t = TOP[c], R = rng(c.charCodeAt(0) * 7919 + 11), turn = R() * TAU;
+    if (t.heap) { for (let i = 0; i < t.n; i++) { const a = R() * TAU, d = t.reach * Math.pow(R(), 0.85); out.push({ c, i, top: 1, heap: 1, r: t.r, z: t.z, x: Math.cos(a) * d, y: Math.sin(a) * d, rot: R() * TAU, seed: (R() * 1e9) | 0 }); } continue; }
+    if (t.spot) { out.push({ c, i: 0, top: t.top, r: t.r, z: t.z, x: t.spot[0], y: t.spot[1], rot: t.spot[2], seed: 1 }); continue; }
     for (let i = 0; i < t.n; i++) {
-      let best = null, score = -1e9; const reach = Math.max(18, 138 - t.r * 0.9);
+      let best = null, score = -1e9; const reach = t.reach || Math.max(18, 138 - t.r * 0.9);
       for (let k = 0; k < (t.n > 25 ? 7 : 16); k++) {
         const a = t.ring ? turn + i / t.n * TAU : R() * TAU, d = t.ring || Math.sqrt(R()) * reach, x = Math.cos(a) * d, y = Math.sin(a) * d; let near = 1e9;
-        for (const o of out) { const q = Math.hypot(o.x - x, o.y - y) - (o.c === c ? (o.r + t.r) * 1.3 : (o.r + t.r) * (Math.max(o.r, t.r) > 28 ? 0.95 : 0.55)); if (q < near) near = q; }
+        for (const o of out) { if (o.top !== t.top || o.heap) continue; const q = Math.hypot(o.x - x, o.y - y) - (o.c === c ? (o.r + t.r) * 1.3 : (o.r + t.r) * (Math.max(o.r, t.r) > 28 ? 0.95 : 0.55)); if (q < near) near = q; }
         if (Math.min(near, 14) - d * 0.03 > score) { score = Math.min(near, 14) - d * 0.03; best = { x, y, a }; }
         if (t.ring) break;
       }
-      out.push({ c, i, r: t.r, z: t.z, x: best.x, y: best.y, rot: t.ring ? best.a + Math.PI : c === 'r' ? -0.35 : R() * TAU, seed: (R() * 1e9) | 0 });
+      out.push({ c, i, top: t.top, r: t.r, z: t.z, x: best.x, y: best.y, rot: t.ring ? best.a + Math.PI : c === 'r' ? -0.35 : R() * TAU, seed: (R() * 1e9) | 0 });
     }
   }
   return out.sort((p, q) => p.z - q.z);
 }
 function piece(p, drop = 1) { // drop runs from 0 (in the air) to 1 (landed)
   const t = TOP[p.c], size = (t.size || 1) * (1 + (1 - drop) * 0.7);
-  g.save(); g.globalAlpha = 0.28 * drop; at(p.x + 4 + (1 - drop) * 20, p.y + 6 + (1 - drop) * 30, 0, () => dot(0, 0, p.r * (t.slim ? 0.65 : p.r > 25 ? 0.8 : 1), '#2a0808', p.r * (t.slim ? 0.5 : 0.8))); g.restore();
+  if (!t.heap) { g.save(); g.globalAlpha = 0.28 * drop; at(p.x + 4 + (1 - drop) * 20, p.y + 6 + (1 - drop) * 30, 0, () => dot(0, 0, p.r * (t.slim ? 0.65 : p.r > 25 ? 0.8 : 1), '#2a0808', p.r * (t.slim ? 0.5 : 0.8))); g.restore(); }
   g.save(); g.globalAlpha = Math.min(1, drop * 3); at(p.x, p.y - (1 - drop) * 70, p.rot, () => t.draw(p.i, rng(p.seed)), size); g.restore();
 }
 
@@ -279,7 +304,9 @@ function icon(cv, kind, c, dpr) {
     if (kind === 'p') { const n = short[c]?.slice(1); if (n) (c === 'g' ? [[-23, 0, -1.3], [23, 2, -1.8]] : c === 'j' ? [[-22, 0, -1.2], [23, 1, -1.9]] : [[-16, -17, -0.4], [18, -4, 0.5], [-9, 21, 0.1]]).forEach(([x, y, r], i) => at(x, y, r, () => SHAPES[n[0]](n[1][i % n[1].length], i, R), c === 'j' ? 1.06 : c === 'g' ? 1.18 : 1.08)); else if (c === 'f') { g.scale(0.34, 0.34); strands(rng(131 * 102 + 5), 40, 21, ['#f7d183', '#ffe3a4', '#fbda92'], long.f[3], 138, true); } else { g.scale(0.32, 0.32); NOODLES[c](R, x => x); } }
     if (kind === 's') { const z = SAUCES[c].eggs ? 0.42 : 0.3; g.scale(z, z); if (!SAUCES[c].eggs) saucePool({ ...SAUCES[c], pool: 1 }, rng(3)); sauceTop(SAUCES[c], rng(9)); }
     if (kind === 't') {
+      if (TOP[c].heap) { for (let i = 0; i < 420; i++) { const a = R() * TAU, d = 41 * Math.pow(R(), 0.8); at(Math.cos(a) * d, Math.sin(a) * d * 0.8, R() * TAU, () => TOP[c].draw(i, R), 0.72); } return; }
       const t = TOP[c], n = Math.min(t.n, t.r > 40 ? 1 : t.r > 28 ? 1 : t.r > 16 ? 3 : t.r > 10 ? 5 : 11), z = n === 1 ? 40 / Math.min(t.r, 56) * (c === 's' ? 1 : 0.92) : t.r > 16 ? 1 : 1.12;
+      if (t.icon) { for (let i = 0; i < t.icon[0]; i++) { const a = i * 2.4 + 0.6, d = t.icon[1] * Math.sqrt((i + 0.4) / t.icon[0]); at(Math.cos(a) * d, Math.sin(a) * d, a * 1.7, () => t.draw(i, R), t.icon[2]); } return; }
       for (let i = 0; i < n; i++) { const a = i * 2.4 + 0.6, d = n === 1 ? 0 : (t.r > 16 ? 21 : 34) * Math.sqrt((i + 0.4) / n); at(Math.cos(a) * d, Math.sin(a) * d, n === 1 ? -0.2 : a * 1.7, () => t.draw(i, R), z); }
     }
   });
