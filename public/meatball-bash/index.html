@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="/meatball-bash/">
+<title>Meatball Bash | Pasta Life Experience</title>
+<meta name="description" content="Toss the meatball, smack it down the counter and see how far it goes. Look out for the pots and pans.">
+<link rel="canonical" href="https://pastalifeexperience.com/games/meatball-bash">
+<link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#1c0f14">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Graffiti Pasta">
+<meta property="og:title" content="Meatball Bash"><meta property="og:description" content="Toss the meatball, smack it down the counter and see how far it goes. Look out for the pots and pans.">
+<meta property="og:url" content="https://pastalifeexperience.com/games/meatball-bash"><meta property="og:image" content="https://pastalifeexperience.com/meatball-bash/card.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#1c0f14;--pink:#e02a1e;--teal:#3ecf6a;--yellow:#ffd21f;--paper:#fff6e4;--bar:50px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--ink);color:var(--paper);font:700 18px/1.25 "Barlow Condensed","Arial Narrow",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,.big,button{font-family:Bangers,Impact,sans-serif;font-weight:400}
+#nav{position:fixed;inset:0 0 auto;height:var(--bar);z-index:5;display:flex;justify-content:space-between;background:var(--ink);border-bottom:3px solid var(--paper)}
+#nav a,#nav button{display:flex;align-items:center;min-width:44px;height:100%;padding:0 16px;border:0;background:none;color:var(--paper);font:400 21px/1 Bangers,Impact,sans-serif;text-decoration:none;cursor:pointer}
+#nav button{background:var(--yellow);color:var(--ink)}
+#nav button[hidden]{display:none}
+#nav :focus-visible{outline:4px solid var(--teal);outline-offset:-4px}
+header{position:fixed;inset:var(--bar) 0 auto;padding:12px 16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+h1{margin:0;font-size:32px;line-height:1;color:var(--yellow);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;transform:rotate(-3deg)}
+header p{margin:4px 0 0;background:var(--ink);padding:2px 8px;width:max-content}
+#sound{pointer-events:auto;min-width:86px;height:44px;font-size:18px;color:var(--ink);background:var(--teal);border:3px solid var(--ink)}
+#feet{position:fixed;top:calc(var(--bar) + 122px);left:0;right:0;text-align:center;font-size:64px;line-height:1;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;pointer-events:none}
+#hint{position:fixed;left:16px;right:16px;bottom:max(20px,env(safe-area-inset-bottom));text-align:center;font-size:24px;pointer-events:none}
+#hint span{display:inline-block;background:var(--yellow);color:var(--ink);border:3px solid var(--ink);padding:8px 16px;transform:rotate(-1deg)}
+#cover{position:fixed;inset:var(--bar) 0 0;display:grid;place-items:center;padding:16px;background:#1c0f14b0}
+#cover[hidden]{display:none}
+#cover article{width:min(340px,100%);background:var(--pink);border:5px solid var(--ink);outline:5px solid var(--paper);padding:18px;text-align:center;transform:rotate(-2deg);background-image:radial-gradient(#f0503c 28%,transparent 30%);background-size:12px 12px}
+#cover .big{font-size:84px;line-height:.95;color:var(--yellow);-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;margin:8px 0}
+#cover p{margin:0 0 8px;background:var(--paper);color:var(--ink);padding:4px 10px;font-size:20px}
+#cover #tag{display:inline-block;background:var(--ink);color:var(--paper)}
+#again{margin-top:8px;width:100%;min-height:56px;font-size:30px;background:var(--teal);color:var(--ink);border:4px solid var(--ink);cursor:pointer}
+#cover article{max-height:calc(100dvh - var(--bar) - 28px);overflow-y:auto;touch-action:pan-y}
+#stats{margin:0 0 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#stats[hidden],#sign[hidden]{display:none}
+#sign:not([hidden])~#row,#sign:not([hidden])~#help,#sign:not([hidden])~#swap,#sign:not([hidden])~.more{display:none}
+#faces span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 3px}
+#stats div{background:var(--ink);color:var(--paper);padding:6px 2px;display:flex;flex-direction:column-reverse;justify-content:flex-end}
+#stats dt{font-size:16px;line-height:1.05}
+#stats dd{margin:0;font:400 28px/1.1 Bangers,Impact,sans-serif;color:var(--yellow)}
+#sign{margin:0 0 8px;background:var(--yellow);color:var(--ink);border:4px solid var(--ink);padding:8px;display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px}
+#sign label{grid-column:1/-1;font-size:20px;line-height:1.1}
+#rank{display:block;font:400 26px/1.1 Bangers,Impact,sans-serif}
+#who{width:100%;height:50px;border:3px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);font:400 34px/1 Bangers,Impact,sans-serif;letter-spacing:.2em;text-align:center;text-transform:uppercase;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#sign button{font-size:24px;background:var(--teal);color:var(--ink);border:3px solid var(--ink);cursor:pointer}
+#row{margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px}
+#top{font-size:20px;background:var(--paper);color:var(--ink);border:4px solid var(--ink);cursor:pointer}
+#cover #smashed{background:var(--yellow);border:3px solid var(--ink)}
+#help,#swap{margin-top:6px;min-height:44px;padding:0 8px;font-size:20px;background:none;border:0;color:var(--paper);text-decoration:underline;cursor:pointer;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 55%,#1a080899 115%)}
+#how{position:fixed;inset:var(--bar) 0 0;overflow-y:auto;touch-action:pan-y;background:var(--ink);background-image:radial-gradient(#43231f 28%,transparent 30%);background-size:14px 14px;padding:14px;display:grid;place-items:center}
+#how[hidden]{display:none}
+#how section{width:min(480px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#how h2{grid-column:1/-1;margin:0;font:400 44px/1 Bangers,Impact,sans-serif;color:var(--yellow);text-align:center;transform:rotate(-2deg)}
+#how figure{margin:0;border:4px solid var(--paper);background:var(--paper);color:var(--ink)}
+#how figure:last-of-type{grid-column:1/-1}
+#how canvas{position:static;height:clamp(92px,21vh,210px)}
+#how figure:last-of-type canvas{height:clamp(80px,14vh,160px)}
+#how figcaption{padding:6px 8px;font-size:18px;line-height:1.15}
+#how b{display:block;font:400 25px/1.1 Bangers,Impact,sans-serif;color:#b81d10}
+#go,#done{position:sticky;bottom:0;box-shadow:0 14px 0 var(--ink)}
+#go{grid-column:1/-1;min-height:58px;font-size:32px;background:var(--teal);color:var(--ink);border:4px solid var(--paper);cursor:pointer}
+#side{display:flex;flex-flow:row-reverse wrap;align-content:flex-start;gap:8px}#rack canvas{position:static;height:33px}#rack:disabled{pointer-events:none;border-color:var(--teal)}#rack[hidden]{display:none}
+#rack{pointer-events:auto;width:104px;height:58px;padding:0;display:grid;grid-template-rows:33px auto;align-content:center;font-size:17px;line-height:1;color:var(--ink);background:var(--paper);border:3px solid var(--ink);cursor:pointer}
+#rack2{min-height:44px;line-height:1.05;font-size:20px;background:var(--paper);color:var(--ink);border:4px solid var(--ink);cursor:pointer}
+#rack.hot,#rack2.hot{background:var(--yellow)}
+#tools,#board,#lobby{position:fixed;inset:var(--bar) 0 0;overflow-y:auto;touch-action:pan-y;background:var(--ink);background-image:radial-gradient(#43231f 28%,transparent 30%);background-size:14px 14px;padding:14px;display:grid;place-items:center}
+#tools[hidden],#board[hidden],#lobby[hidden]{display:none}
+#tools section,#board section,#lobby section{width:min(480px,100%);display:grid;gap:10px;text-align:center}
+#tools h2,#board h2{margin:0;font:400 44px/1 Bangers,Impact,sans-serif;color:var(--yellow);transform:rotate(-2deg)}
+#tools p,#board p,#lobby p{margin:0}
+#logo{margin:4px 0;font:400 clamp(60px,19vw,84px)/.9 Bangers,Impact,sans-serif;color:var(--yellow);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;transform:rotate(-3deg)}
+#stage{position:relative;border:4px solid var(--paper)}
+#stage canvas{position:static;height:clamp(130px,34vh,340px)}
+#stage p{position:absolute;inset:auto 0 0;padding:26px 12px 8px;background:linear-gradient(#1c0f1400,#1c0f14e8 60%);font-size:20px}
+#start{min-height:64px;font-size:38px;background:var(--teal);color:var(--ink);border:4px solid var(--paper);cursor:pointer}
+#menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#menu button{min-height:48px;font-size:21px;background:var(--paper);color:var(--ink);border:3px solid var(--paper);cursor:pointer}
+#menu button.hot{background:var(--yellow)}
+#bank{justify-self:center;background:var(--teal);color:var(--ink);padding:3px 14px;font-size:22px}
+#list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#list li{display:grid;grid-template-columns:84px minmax(0,1fr) 92px;gap:10px;align-items:center;background:var(--paper);color:var(--ink);border:4px solid var(--paper);padding:6px 8px;text-align:left}
+#list li.on{border-color:var(--teal)}
+#list li.locked canvas{filter:brightness(0) opacity(.55)}
+#list canvas{position:static;width:84px;height:58px}
+#list b{display:block;font:400 23px/1.1 Bangers,Impact,sans-serif;color:#b81d10}
+#list span{display:block;font-size:16px;line-height:1.15}
+#list button{min-height:48px;font-size:18px;line-height:1.05;background:var(--yellow);color:var(--ink);border:3px solid var(--ink);cursor:pointer}
+#list button:disabled{background:none;border-color:transparent;cursor:default}
+#scores{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#scores li{display:grid;grid-template-columns:44px 1fr auto;align-items:center;background:var(--paper);color:var(--ink);padding:8px 14px;text-align:left;font:400 36px/1.1 Bangers,Impact,sans-serif}
+#scores li span:first-child{color:#b81d10}
+#scores li span:nth-child(2){letter-spacing:.12em}
+#scores li.on{background:var(--yellow)}
+#scores li.empty{background:#fff6e440;color:var(--paper)}#scores li.empty span:first-child{color:var(--paper)}
+#cast{position:fixed;inset:var(--bar) 0 0;overflow-y:auto;touch-action:pan-y;background:var(--ink);padding:14px;display:grid;place-items:center}
+#cast[hidden]{display:none}
+#cast section{width:min(440px,100%);display:grid;gap:10px}
+#cast h2{margin:0;font:400 40px/1 Bangers,Impact,sans-serif;color:var(--yellow);text-align:center}
+#cast canvas{position:static}
+#billing{position:relative;border:4px solid var(--paper);overflow:hidden}
+#poster{height:clamp(150px,36vh,430px)}
+#billing div{position:absolute;inset:auto 0 0;padding:44px 14px 10px;background:linear-gradient(#1c0f1400,#1c0f14e8 55%)}
+#naming{margin:0;display:grid;gap:4px}
+#naming label{font-size:20px;line-height:1.1}
+#castName{width:100%;height:50px;padding:0 12px;border:3px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);font:400 30px/1 Bangers,Impact,sans-serif;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#castName:focus-visible{outline:4px solid var(--yellow);outline-offset:2px}
+#castLine{margin:0;font-size:20px}
+#faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#faces button{padding:0;background:var(--ink);color:var(--paper);border:4px solid #8a6a5c;cursor:pointer;font-size:22px;line-height:1.35}
+#faces canvas{height:clamp(64px,12vh,110px)}
+#faces button[aria-pressed=true]{border-color:var(--yellow);background:var(--yellow);color:var(--ink)}
+#play{min-height:58px;font-size:32px;background:var(--teal);color:var(--ink);border:4px solid var(--paper);cursor:pointer}
+@media(max-height:640px){#cast{padding:8px}#cast section{gap:7px}#cast h2{font-size:32px}#castName{height:44px;font-size:26px}#naming label{font-size:18px}#play{min-height:50px}}
+#done,#next{min-height:56px;font-size:30px;background:var(--teal);color:var(--ink);border:4px solid var(--paper);cursor:pointer}
+@media(max-height:640px){#cover article{padding:10px 14px}#cover .big{font-size:60px;margin:4px 0}#cover p{font-size:18px;margin-bottom:5px;padding:2px 8px}#again{min-height:46px;margin-top:0}#stats,#sign{margin-bottom:5px}#stats div{padding:3px 2px}#stats dd{font-size:24px}#sign{padding:5px 8px;gap:4px 8px}#who{height:44px}#row{margin-top:5px}}
+button:focus-visible{outline:4px solid var(--yellow);outline-offset:2px}
+</style>
+</head>
+<body>
+<noscript><p style="padding:20px;font-size:20px">This game needs JavaScript turned on.</p></noscript>
+<canvas id="c" aria-label="Meatball Bash game. Tap or press space to toss the meatball, then again to smack it."></canvas>
+<div id="vig"></div>
+<nav id="nav" aria-label="Site"><a id="home" href="/">Pasta Life home</a><button id="toLobby">Game lobby</button></nav>
+<header><div><h1>Meatball Bash</h1><p id="best">Best: 0 ft</p><p id="credits">Credits: 0</p></div><div id="side"><button id="sound">Sound on</button><button id="rack"><canvas id="toolPic" aria-hidden="true"></canvas><span id="toolName"></span></button></div></header>
+<div id="feet" class="big" hidden></div>
+<div id="hint"><span id="say">Tap to toss the meatball</span></div>
+<div id="cover" hidden><article>
+  <p id="tag"></p><div id="total" class="big"></div><p id="why"></p><p id="place"></p><p id="smashed" hidden></p>
+  <dl id="stats"><div><dt>First landing</dt><dd id="landed"></dd></div><div><dt>Bounces</dt><dd id="bounces"></dd></div><div><dt>Pots, pans, plates passed</dt><dd id="cleared"></dd></div></dl>
+  <form id="sign" hidden><label for="who"><span id="rank"></span>Put in your initials</label><input id="who" maxlength="3" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="ABC"><button>Save</button></form>
+  <button id="again">Go again</button><div id="row"><button id="rack2">Kitchen tools</button><button id="top">Top 5</button></div><button id="help">How to play</button><button id="swap">Switch or rename chef</button>
+</article></div>
+<div id="lobby" hidden><section>
+  <h2 id="logo">Meatball Bash</h2>
+  <div id="stage"><canvas id="star" aria-hidden="true"></canvas><p id="record"></p></div>
+  <button id="start">Play</button>
+  <div id="menu"><button id="mCast">Chef</button><button id="mTools">Kitchen tools</button><button id="mTop">Top 5</button><button id="mHow">How to play</button></div>
+</section></div>
+<div id="how" hidden><section>
+  <h2>How to play</h2>
+  <figure><canvas id="p1" aria-hidden="true"></canvas><figcaption><b>Tap to toss</b>The meatball flies straight up.</figcaption></figure>
+  <figure><canvas id="p2" aria-hidden="true"></canvas><figcaption><b>Tap to smack</b>Hit it as it drops to your spoon.</figcaption></figure>
+  <figure><canvas id="p3" aria-hidden="true"></canvas><figcaption><b>Go for distance</b>Towels throw it farther, pasta bounces it higher and sauce makes it slide. A meatball on fire smashes plates for credits, which earn you better tools. Pots and pans stop it cold.</figcaption></figure>
+  <button id="go">Let’s play</button>
+</section></div>
+<div id="cast" hidden><section>
+  <h2>Pick your chef</h2>
+  <div id="billing"><canvas id="poster" aria-hidden="true"></canvas><div><p id="castLine"></p></div></div>
+  <div id="faces"></div>
+  <form id="naming"><label for="castName">Name your chef</label><input id="castName" maxlength="12" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done"></form>
+  <button id="play">Play</button>
+</section></div>
+<div id="tools" hidden><section>
+  <h2>Kitchen tools</h2><p id="bank"></p>
+  <ul id="list"></ul>
+  <p>Smash stacks of plates to earn credits.</p>
+  <button id="done">Back to the kitchen</button>
+</section></div>
+<div id="board" hidden><section>
+  <h2>Top 5</h2><p>Longest bashes on this device</p>
+  <ol id="scores"></ol>
+  <button id="next">Play</button>
+</section></div>
+<script src="physics.js?v=3aa6e0bf"></script>
+<script src="walls.js?v=3aa6e0bf"></script>
+<script src="cast.js?v=3aa6e0bf"></script>
+<script src="art.js?v=3aa6e0bf"></script>
+<script src="game.js?v=3aa6e0bf"></script>
+</body>
+</html>
