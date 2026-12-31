@@ -9,12 +9,6 @@ interface Game {
 
 const upcomingGames: Game[] = [
   {
-    emoji: "🍝",
-    title: "Build Your Own Pasta Bowl",
-    description: "Drag & drop your dream bowl. Share it. Eat it (maybe).",
-    color: "#ff6b1a",
-  },
-  {
     emoji: "🍹",
     title: "Tony Negroni — Bartender Mode",
     description: "Mix cocktails under pressure. Don't spill.",
@@ -88,6 +82,81 @@ function GameCard({ game }: { game: Game }) {
         style={{ background: game.color, filter: "blur(20px)" }}
       />
     </div>
+  );
+}
+
+// Games drawn as plain HTML pages in public/<name>. Their pictures come with them.
+interface ArcadeGame {
+  href: string;
+  image: string;
+  title: string;
+  description: string;
+  action: string;
+  color: string;
+}
+
+const arcadeGames: ArcadeGame[] = [
+  {
+    href: "/games/pasta-bowl",
+    image: "/pasta-bowl/card.jpg",
+    title: "Build Your Own Pasta Bowl",
+    description:
+      "Pick your pasta, sauce and toppings. See it, save it, then come in and eat it.",
+    action: "Start Building →",
+    color: "#ff6b1a",
+  },
+  {
+    href: "/games/meatball-bash",
+    image: "/meatball-bash/card.jpg",
+    title: "Meatball Bash",
+    description:
+      "Toss the meatball. Smack it down the counter. See how far it goes.",
+    action: "Play Now →",
+    color: "#3ecf6a",
+  },
+];
+
+function ArcadeGameCard({ game }: { game: ArcadeGame }) {
+  return (
+    <a
+      href={game.href}
+      className="relative overflow-hidden rounded-2xl border-2 bg-[#1a1a1a] flex flex-col transition-all duration-300 hover:-translate-y-1 cursor-pointer"
+      style={{ borderColor: game.color }}
+    >
+      <img
+        src={game.image}
+        alt=""
+        width={1200}
+        height={630}
+        loading="lazy"
+        className="w-full h-auto"
+      />
+
+      {/* New badge */}
+      <span
+        className="absolute top-3 left-3 text-[10px] font-[family-name:var(--font-oswald)] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full"
+        style={{ background: "#0d0d0d", color: "#f5f5f5", border: `1px solid ${game.color}` }}
+      >
+        ✨ NEW
+      </span>
+
+      <div className="flex-1 flex flex-col gap-3 p-6 text-center">
+        <h3 className="font-[family-name:var(--font-oswald)] font-bold uppercase tracking-wide text-[#f5f5f5] text-xl leading-tight">
+          {game.title}
+        </h3>
+        <p className="text-[#f5f5f5]/70 text-sm font-[family-name:var(--font-inter)] leading-relaxed mb-1">
+          {game.description}
+        </p>
+
+        {/* Play button */}
+        <span
+          className="mt-auto py-3 px-6 rounded-full font-[family-name:var(--font-oswald)] font-bold uppercase tracking-wider text-sm text-[#0d0d0d]"
+          style={{ background: game.color }}
+        >
+          {game.action}
+        </span>
+      </div>
+    </a>
   );
 }
 
@@ -206,7 +275,7 @@ export default function GamesSection() {
           center
           eyebrow="The Arcade"
           title="Games"
-          subtitle="The Pasta Life Arcade is open. Two games live, more incoming."
+          subtitle="The Pasta Life Arcade is open. Four games live, more incoming."
         />
 
         {/* Live games — Featured */}
@@ -215,6 +284,9 @@ export default function GamesSection() {
             ▶ NOW PLAYING
           </p>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:items-stretch">
+            {arcadeGames.map((game) => (
+              <ArcadeGameCard key={game.href} game={game} />
+            ))}
             <PlayableGameCard />
             <TriviaGameCard />
           </div>
