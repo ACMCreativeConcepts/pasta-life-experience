@@ -100,9 +100,32 @@ function pile(R, n, draw, reach = 122, size = 1.3) { // short pasta, heaped: out
   for (const [x, y, r, i] of spots) at(x, y, r, () => draw(i, R), size);
 }
 const SHAPES = {
-  tortellini(c, i, R) {
-    const p = () => { g.moveTo(-21, 2); g.bezierCurveTo(-24, -20, 22, -22, 21, 2); g.bezierCurveTo(21, 15, 9, 18, 4, 9); g.bezierCurveTo(1, 4, -2, 4, -5, 9); g.bezierCurveTo(-10, 18, -21, 14, -21, 2); g.closePath(); };
-    shape(p, c); inside(p, () => { dot(-4, -9, 9, light(c, 0.5), 3.6); g.globalAlpha = 0.5; dot(8, 9, 13, dark(c, 0.35), 5); g.globalAlpha = 1; }); g.beginPath(); p(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); line(dark(c, 0.45), 2, -12, -3, -7, -11, 7, -11, 12, -3);
+  tortellini(c, i) { // a filled round folded into a ring: wide flap behind, plump belly in front, small dark hole
+    const deep = mix(c, '#b8741c', 0.34), ink = (w, f) => { g.strokeStyle = INK; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.beginPath(); f(); g.stroke(); };
+    const tone = (n, f, r = 0.95) => { for (let k = 0; k < n; k++) for (let m = 0; m < 3; m++) { const [x, y, a] = f(k / (n - 1)), q = m * 2 + 1.5; dot(x - Math.cos(a) * q, y - Math.sin(a) * q, r * (1 - m * 0.26), mix(c, '#5a3010', 0.72)); } };
+    if (i % 2) g.scale(1, -1);
+    if (i % 3 === 2) { // seen from the front, with the flap standing up in a point
+      const flap = () => { g.moveTo(-23, 4); g.bezierCurveTo(-20, -8, -9, -13, -1, -25); g.bezierCurveTo(8, -15, 19, -9, 24, 3); g.bezierCurveTo(20, 15, 9, 20, 0, 20); g.bezierCurveTo(-10, 20, -20, 15, -23, 4); g.closePath(); };
+      shape(flap, deep, 3); inside(flap, () => { g.beginPath(); g.ellipse(0, -3, 17, 17, 0, 0, TAU); g.fillStyle = c; g.fill(); line(light(c, 0.55), 2, -9, -10, -1, -20); });
+      const belly = () => { g.moveTo(-15, 7); g.bezierCurveTo(-16, -4, -8, -9.5, 0, -9.5); g.bezierCurveTo(9, -9.5, 16.5, -3, 15.5, 6); g.bezierCurveTo(14.5, 13, 8, 15, 1, 14); g.bezierCurveTo(-6, 13, -13, 14, -15, 7); g.closePath(); };
+      shape(belly, light(c, 0.12), 2.1);
+      inside(belly, () => { tone(11, t => { const a = -0.35 + t * 1.75; return [0.5 + Math.cos(a) * 15.4, 2.6 + Math.sin(a) * 12, a]; }); g.strokeStyle = light(c, 0.8); g.lineWidth = 2.6; g.lineCap = 'round'; g.beginPath(); g.arc(0, 4, 9.6, 3.7, 4.8); g.stroke(); });
+      ink(1.5, () => { g.moveTo(-12, 11.5); g.quadraticCurveTo(-3, 6.8, 6, 9.2); }); shape(() => { g.moveTo(-8, 15); g.quadraticCurveTo(1, 13.4, 9.5, 14.8); g.quadraticCurveTo(1, 18.6, -8, 15); g.closePath(); }, dark(c, 0.84), 1);
+      ink(1.5, () => { g.moveTo(-21, 3); g.quadraticCurveTo(-17, 1.5, -14, 4); g.moveTo(22, 2.5); g.quadraticCurveTo(18, 1, 15, 4); }); return;
+    }
+    const out = () => { g.moveTo(-24, 1); g.bezierCurveTo(-24, -12, -11, -21, 3, -21.5); g.bezierCurveTo(15, -22.5, 24.5, -10, 24.5, 1); g.bezierCurveTo(24.5, 12, 17, 20.5, 6, 21); g.bezierCurveTo(-4, 22, -11, 20, -16, 15.5); g.bezierCurveTo(-21, 13, -24, 8, -24, 1); g.closePath(); };
+    const belly = () => { g.moveTo(-19.5, 6.5); g.bezierCurveTo(-21.5, -6, -13, -14.5, -1, -14.5); g.bezierCurveTo(11, -14.5, 18, -6, 17.5, 2); g.bezierCurveTo(17, 11, 9, 17.5, -1, 18); g.bezierCurveTo(-8, 18.5, -13, 18, -16, 15.5); g.bezierCurveTo(-19, 13, -20.5, 10, -19.5, 6.5); g.closePath(); };
+    shape(out, deep, 3); inside(out, () => { line(c, 3.4, -20.5, -4, -16, -16, -4, -19, 5, -18.6); tone(8, t => { const a = -0.75 + t * 1.45; return [Math.cos(a) * 24 + 0.5, Math.sin(a) * 21, a]; }); });
+    shape(belly, c, 2.1); inside(belly, () => {
+      tone(13, t => { const a = -0.55 + t * 2; return [-1 + Math.cos(a) * 18.5, 1.8 + Math.sin(a) * 16.4, a]; });
+      g.strokeStyle = light(c, 0.8); g.lineWidth = 2.8; g.lineCap = 'round'; g.beginPath(); g.arc(-2, 2.5, 12.8, 3.75, 4.85); g.stroke(); g.beginPath(); g.arc(-2, 2.5, 12.8, 5.12, 5.3); g.stroke();
+    });
+    // the hole, its thick upper lip, and the front fold wrapping across below it
+    const lip = () => { g.moveTo(-13.5, 4.8); g.bezierCurveTo(-14, -1.8, -4, -2.6, 1.4, 2); g.bezierCurveTo(4.4, 4.6, 4.8, 7, 3.6, 9.4); g.quadraticCurveTo(-5, 5.6, -13.5, 4.8); g.closePath(); };
+    shape(lip, deep, 1.9); inside(lip, () => { for (let k = 0; k < 8; k++) dot(-9.5 + k * 1.75, 0.5 + Math.pow(k / 7, 2) * 3.6, 0.7, dark(c, 0.7)); dot(-4.4, 5.9, 7.6, dark(c, 0.84), 2.5); }); ink(1.9, lip);
+    ink(1.9, () => { g.moveTo(-19.5, 6.6); g.bezierCurveTo(-12, 4.4, -4, 5.4, 4.2, 9.6); });
+    ink(1.6, () => { g.moveTo(7, 0.4); g.quadraticCurveTo(9.4, 6.6, 4.2, 9.6); g.moveTo(-8, 13.6); g.quadraticCurveTo(-1, 17.4, 6, 16.6); });
+    line(light(c, 0.55), 1.8, -15, 8.4, -7, 8.6);
   },
   cavatappi(c) { // a smooth, fat, hollow tube twisted like a corkscrew
     const W = 13.5, end = 4.45, pt = t => [t * 6 - 2.3 * Math.sin(2 * t), 11 * Math.sin(t)], way = t => { const [a, b] = pt(t - 0.01), [x, y] = pt(t + 0.01); return Math.atan2(y - b, x - a); };
@@ -138,13 +161,13 @@ const long = { // width, colors, extra mark
   c: [74, 11, ['#d6ec9a', '#c4e07e'], (arc, c, w) => { g.save(); g.translate(w * 0.3, w * 0.3); arc('#3f8a34', 2.6); g.restore(); shineLine(arc, c, w); }],
   e: [92, 9.5, [WHEAT, '#ffdf98'], shineLine], f: [46, 17.5, ['#f7d183', '#ffe3a4', '#fbda92'], (arc, c, w) => { arc(dark(c, 0.16), 1.6, w * 0.3); arc(light(c, 0.4), 1.8, -w * 0.3); }, true],
 };
-const short = { d: [40, 'tortellini', ['#ffe6a8', '#ff9a42', '#a8bf62']], g: [36, 'cavatappi', ['#fbd070']], h: [46, 'penne', ['#f3d79c']], i: [42, 'bowtie', ['#fad581']],
+const short = { d: [25, 'tortellini', ['#fbd873', '#ffe08a', '#f6cd63']], g: [36, 'cavatappi', ['#fbd070']], h: [46, 'penne', ['#f3d79c']], i: [42, 'bowtie', ['#fad581']],
   j: [36, 'fusilli', ['#fbd57c', '#ffdf98']], k: [42, 'ziti', ['#f9d88c', '#ffe2a0']] };
 const ALL = [...'abcdefghijk'];
 // top: just the few pieces that poke out through the sauce
 const NOODLES = Object.fromEntries(ALL.map(k => [k, (R, t, top) => {
   if (long[k]) { const [n, w, c, draw, ribbon] = long[k]; strands(R, top ? Math.round(n * 0.13) : n, w, c.map(t), draw, top ? 78 : 142, ribbon); }
-  else { const [n, f, c] = short[k]; pile(R, top ? 5 : n, i => SHAPES[f](t(c[i % c.length]), i, R), top ? 58 : 122, k === 'd' ? 1.4 : 1.25); }
+  else { const [n, f, c] = short[k]; pile(R, top ? (k === 'd' ? 4 : 5) : n, i => SHAPES[f](t(c[i % c.length]), i, R), top ? 58 : 122, k === 'd' ? 1.72 : 1.25); }
 }]));
 
 // ---------- toppings ----------
